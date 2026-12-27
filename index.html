@@ -1645,6 +1645,37 @@ footer p,footer a,footer button{line-height:1.8}
   .fr-nudge{grid-template-columns:repeat(3,1fr)}
   .fr-list{max-height:264px}
 }
+
+/* ===== 自动化零件扩充 ===== */
+.parts-filters{padding-bottom:14px}
+.parts-searchrow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.parts-search{flex:1 1 320px;display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--ink2)}
+.parts-search input{padding:11px 14px;border:1.5px solid var(--line);border-radius:9px;font-size:15px;min-height:46px;background:#fff;color:var(--ink)}
+.parts-search input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.parts-sort{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--ink2)}
+.parts-sort select{padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;min-height:46px;background:#fff;color:var(--ink)}
+#partsTabs .chip small{opacity:.75;font-weight:700}
+.parts-subs{margin-top:10px;align-items:center}
+.parts-sub-lab{font-size:13px;color:var(--ink3);font-weight:700}
+.chip-sm{padding:5px 12px;font-size:13px;min-height:32px}
+.chip.on:hover{color:#fff;border-color:var(--blue)}
+.part-spec{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.part-spec select{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;min-height:42px;background:#fff;color:var(--ink)}
+.part-qtyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--ink2)}
+.part-qtyrow .num{display:inline-flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.part-qtyrow .num button{width:38px;min-height:40px;font-size:17px;background:#f4f8fc;color:var(--ink)}
+.part-qtyrow .num input{width:58px;min-height:40px;border:0;text-align:center;font-size:15px;color:var(--ink)}
+.part-detail-btn{text-align:left;font-size:13px;font-weight:700;color:var(--blue-d);padding:6px 0;min-height:36px}
+.part-detail table{width:100%;border-collapse:collapse;font-size:12.5px}
+.part-detail th{text-align:left;color:var(--ink2);padding:5px 8px 5px 0;vertical-align:top;white-space:nowrap}
+.part-detail td{padding:5px 0;color:var(--ink);line-height:1.55}
+.part-detail tr+tr th,.part-detail tr+tr td{border-top:1px solid #edf2f7}
+.parts-morewrap{text-align:center;margin:20px 0 4px}
+.parts-morewrap .btn{min-height:50px;padding:13px 34px;font-size:15.5px}
+.parts-empty{grid-column:1/-1;display:grid;gap:10px;justify-items:center;text-align:center;padding:42px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink2)}
+.parts-empty b{font-size:17px;color:var(--ink)}
+.cat-grid{grid-template-columns:repeat(3,1fr)}
+@media(max-width:620px){.cat-grid{grid-template-columns:repeat(3,1fr);gap:8px}.parts-search{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -2266,7 +2297,7 @@ footer p,footer a,footer button{line-height:1.8}
       <div class="panel bld-stage">
         <div class="bld-canvas-wrap">
           <canvas id="bldCanvas" aria-label="铝型材框架三维预览，可拖动旋转、滚轮或双指缩放"></canvas>
-          <div class="bld-hint">拖动旋转 · 滚轮 / 双指缩放</div>
+          <div class="bld-hint">拖动旋转（松手惯性）· 滚轮向光标缩放 · 右键/Shift 拖动平移 · 双击复位</div>
           <div class="bld-views" id="bldViews">
             <button type="button" data-view3d="iso" class="on">等轴测</button>
             <button type="button" data-view3d="front">正面</button>
@@ -2360,12 +2391,23 @@ footer p,footer a,footer button{line-height:1.8}
   <div class="wrap">
     <div class="sec-head">
       <h2>工业自动化零件</h2>
-      <p>直线运动 · 轴承 · 连结 · 传动 · 输送 · 定位固定，按规格参数选型，加入询价篮整单核价</p>
+      <p>直线运动 · 轴承 · 连结 · 传动 · 输送 · 定位固定 · 气动元件——<b id="partsTotal">七大类零件</b>，搜型号、按细分类筛、选规格数量加入询价篮整单核价</p>
     </div>
-    <div class="panel filters" style="padding-bottom:16px"><div class="chips" id="partsTabs"></div></div>
+    <div class="panel filters parts-filters">
+      <div class="parts-searchrow">
+        <label class="parts-search"><span>搜零件 / 型号 / 规格</span>
+          <input id="partsSearch" type="search" placeholder="如：导轨、SFU1605、UCP205、缸径63、电磁阀" aria-label="搜索自动化零件"></label>
+        <label class="parts-sort"><span>排序</span>
+          <select id="partsSort" aria-label="零件排序"><option value="default">默认</option>
+          <option value="name">按名称</option><option value="specs">规格多的在前</option></select></label>
+      </div>
+      <div class="chips" id="partsTabs"></div>
+      <div class="chips parts-subs" id="partsSubs"></div>
+    </div>
     <div class="listbar"><div class="count" id="partsCount"></div>
       <span class="count">零件按规格询价确认，不标库存与交期承诺</span></div>
     <div class="grid-products" id="partsGrid"></div>
+    <div class="parts-morewrap"><button class="btn btn-primary" type="button" id="partsMore">加载更多零件</button></div>
     <p class="note">规格范围为行业通用系列参考，具体型号、精度等级与材质以询价确认的正式规格为准；有图纸或铭牌型号可直接上传询价核对。</p>
     <div class="panel ref-panel">
       <h3>零件型号读法速查</h3>
@@ -2377,6 +2419,8 @@ footer p,footer a,footer button{line-height:1.8}
         <tr><td>深沟球轴承</td><td>内径×外径×宽 · ZZ/2RS 密封 · 游隙 C3</td><td>后缀决定密封与游隙，高温高速游隙要放大</td></tr>
         <tr><td>同步带轮</td><td>齿形（3M/5M/8M）· 齿数 · 带宽 · 轴孔键槽</td><td>齿形与带必须同系，中心距决定带长节数</td></tr>
         <tr><td>减速机</td><td>速比 · 输出扭矩 · 安装法兰 · 输入轴/电机接口</td><td>只看速比不校核扭矩与径向载荷，寿命打折</td></tr>
+        <tr><td>气缸</td><td>缸径 · 行程 · 安装方式 · 磁性开关 · 缓冲</td><td>推力按缸径×气压算，行程别顶死留余量</td></tr>
+        <tr><td>电磁阀</td><td>位数通数 · 接口 · 电压 · 单/双电控</td><td>双作用缸配二位五通，电压错了不动作</td></tr>
         <tr><td>输送滚筒</td><td>筒径 · 筒长 · 轴径轴端形式 · 动力/无动力</td><td>轴端形式（内牙/扁方/弹簧压入）与机架孔位匹配</td></tr>
       </table>
       <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
@@ -2834,6 +2878,8 @@ footer p,footer a,footer button{line-height:1.8}
         <button type="button" data-foot-parts="传动类">传动类</button>
         <button type="button" data-foot-parts="输送传送">输送机 · 滚轮 · 传送</button>
         <button type="button" data-foot-parts="定位固定">定位固定零件</button>
+        <button type="button" data-foot-parts="连结机构">连结机构</button>
+        <button type="button" data-foot-parts="气动元件">气动元件</button>
       </div>
       <div>
         <h4>服务支持</h4>
@@ -3841,11 +3887,11 @@ window.addEventListener("popstate",function(){
 function partArt(icon){
   var PART_PHOTO={shaft:"part-shaft",rail:"part-rail",screw:"part-screw",module:"part-module",
     bearing:"part-bearing",seat:"part-seat",gear:"part-gear",pulley:"part-pulley",chain:"part-chain",
-    coupling:"part-coupling",roller:"part-roller",belt:"part-belt",hinge:"part-hinge",pin:"part-pin",
+    coupling:"part-coupling",roller:"part-roller",belt:"part-conveyor-belt",hinge:"part-hinge",pin:"part-pin",
     clamp:"part-clamp",magnet:"part-magnet",joint:"part-joint",link:"part-link",stop:"part-stop",
     linbearing:"part-linbearing",gasspring:"part-gasspring",dragchain:"part-dragchain",reducer:"part-reducer",
     handle:"part-handle",flowrail:"part-flowrail",rotaryjoint:"part-rotaryjoint",spline:"part-spline",
-    bushing:"part-bushing",roundbelt:"part-roundbelt",shaftsupport:"part-shaftsupport",camfollower:"part-camfollower"};
+    bushing:"part-bushing2",roundbelt:"part-roundbelt2",shaftsupport:"part-shaftsupport",camfollower:"part-camfollower",cylinder:"part-cylinder",solenoid:"part-solenoid",frl:"part-frl",fitting:"part-fitting",vacuum:"part-vacuum",gripper:"part-gripper",servo:"part-servo",stepper:"part-stepper",sensor:"part-sensor",photoelectric:"part-photoelectric",encoder:"part-encoder",ballnut:"part-ballnut",linearbushing2:"part-linearbushing2",crossroller:"part-crossroller",slewing:"part-slewing",wormgear:"part-wormgear",bevelgear:"part-bevelgear",rack:"part-rack",timingbelt:"part-timingbelt","conveyor-belt":"part-conveyor-belt",toggle2:"part-toggle2",springplunger:"part-springplunger",dowel:"part-dowel",bushing2:"part-bushing2",roundbelt2:"part-roundbelt2",universaljoint:"part-universaljoint",floatingjoint:"part-floatingjoint",shockabsorber:"part-shockabsorber",guidedcylinder:"part-guidedcylinder",rotarycylinder:"part-rotarycylinder",vacuumgen:"part-vacuumgen",airtube:"part-airtube","limit-switch":"part-limit-switch"};
   if(PART_PHOTO[icon])return '<img src="assets/'+PART_PHOTO[icon]+'.jpg" alt="自动化零件产品实拍图" loading="lazy">';
   return partArtSvg(icon);
 }
@@ -3927,107 +3973,144 @@ function partArtSvg(icon){
     '<rect x="30" y="78" width="60" height="7" rx="3.5" fill="'+B+'"/>';
   return '<svg viewBox="0 0 120 100" role="img" aria-label="零件示意图">'+bg+g+'</svg>';
 }
-var PARTS=[
- {cat:"直线运动",items:[
-  ["导向轴","shaft","Ø6–Ø50 · 镀铬光轴","直线轴承配套导轨轴，定尺切割，端面攻牙可选","模组、升降机构、导向定位"],
-  ["直线轴承","linbearing","LM6–LM50 / 法兰型","与导向轴配合做低摩擦直线运动，密封圈防尘","滑台、升降台、检测工位"],
-  ["滚珠导轨","rail","15 / 20 / 25 / 30 / 35 / 45 规格","精度等级与预压可选，滑块数量按载荷校核","CNC、自动化设备直线轴"],
-  ["滚珠丝杠","screw","Ø12–Ø40 · 导程 4–20mm","精度等级可选，螺母形式与支撑座配套","定位进给、升降、压装机构"],
-  ["直线模组 / 单轴机器人","module","丝杠型 / 同步带型","行程、驱动电机与限位感应按工况配置","搬运、上下料、点胶涂布"],
-  ["轴支座 / 支撑座","shaftsupport","SK / SHF 系列","导向轴与丝杠端部固定，安装孔位标准化","导向轴、丝杠安装固定"],
-  ["导向轴支座 / 固定环","shaftsupport","开口型 / 法兰型","导向轴端部支撑与轴向定位，固定环防窜动","导向轴安装、限位"],
-  ["花键轴 / 花键套","spline","矩形齿 / 渐开线齿","传递扭矩同时允许轴向滑动","升降旋转机构、传动轴"],
-  ["无油衬套","bushing","铜合金 / 复合材料","自润滑免维护，低速重载工况","摆臂、模具导向、铰链"],
-  ["电缆保护链（拖链）","dragchain","桥式 / 半封闭 / 全封闭","线缆气管随动保护，弯曲半径按线径选","模组、桁架、移动工位"],
-  ["梯形丝杠 / 交叉滚子导轨","screw","自锁型 / 高刚度型","梯形丝杠自锁升降，交叉滚子高刚度微行程","升降台、精密滑台"]]},
- {cat:"轴承类",items:[
-  ["深沟球轴承","bearing","内径 Ø3–Ø100 · ZZ / 2RS","密封形式与游隙等级按转速温度选","电机、滚筒、传动轴支撑"],
-  ["角接触球轴承","bearing","15° / 25° / 40° 接触角","成对安装承受轴向载荷，丝杠支撑常用","滚珠丝杠固定端、主轴"],
-  ["带座轴承","seat","UCP / UCF / UCFL 系列","铸铁或冲压座体，偏心套或紧定螺钉锁紧","输送线滚筒轴、传动轴"],
-  ["关节轴承","joint","杆端 / 向心型","补偿角度偏心，螺纹连接可调长度","气缸杆端、连杆机构"],
-  ["滚针轴承","bearing","径向紧凑型","径向空间受限时高承载，配淬硬轴面","摆臂、凸轮、减速机构"],
-  ["推力轴承","bearing","单向 / 双向","承受轴向载荷，转台与升降机构常用","旋转台、丝杠升降"],
-  ["凸轮随动器","camfollower","螺栓型滚轮轴承","沿凸轮槽滚动导向，密封防尘可选","凸轮机构、导向槽"],
-  ["轴承座 / 轴承附件","seat","方形 / 菱形 / 圆形座","与外球面轴承配套，安装面形式按机架定","输送轴、传动轴支撑"],
-  ["转轴 / 悬臂销","shaft","带肩型 / 螺纹型","铰链与摆臂的支点轴，表面硬化处理","连杆、摆臂、门铰"]]},
- {cat:"连结机构",items:[
-  ["工业铰链 / 合页","hinge","锌合金 / 不锈钢","角度可调型与阻尼型可选，按门重选规格","防护门、柜门、电箱门"],
-  ["万向节","joint","单节 / 双节","补偿轴线角度偏差，传递扭矩","传动轴连接、手动调节机构"],
-  ["浮动接头","joint","M5–M20 螺纹","吸收气缸与负载的偏心，保护缸杆密封","气缸推拉机构"],
-  ["连杆机构组件","link","杆端轴承 + 连接杆","长度可调，球头与鱼眼形式可选","同步开合、摆动机构"],
-  ["气弹簧","gasspring","支撑力按缸径选","柜门支撑与缓冲，行程与安装距确认","上翻门、防护罩"],
-  ["旋转接头","rotaryjoint","单通路 / 多通路","旋转部件气路液路导入，密封形式按介质选","转台、卷绕设备"],
-  ["台阶螺丝 / 铰链销座","pin","等高螺丝 / 支座型","等高定位与铰链支点，公差等级可选","治具、翻转机构"],
-  ["连接杆 / 关节轴承杆端","link","内螺纹 / 外螺纹杆端","长度可调的推拉连杆，防松螺母配套","同步机构、气缸连杆"]]},
- {cat:"传动类",items:[
-  ["联轴器","coupling","梅花 / 膜片 / 刚性","按扭矩、轴径与偏心补偿选型","电机与丝杠、减速机连接"],
-  ["同步带轮 / 同步带","pulley","MXL / XL / HTD3M / 5M / 8M","齿形齿数与带宽按功率速度校核","模组驱动、输送传动"],
-  ["链条 / 链轮","chain","单排 / 双排滚子链","节距与齿数按速比中心距定","输送线、提升机构"],
-  ["齿轮 / 齿条","gear","模数 1–4 · 直齿斜齿","精度等级与材质热处理按载荷选","长行程移动、旋转驱动"],
-  ["减速机","reducer","行星 / 蜗轮蜗杆 / 斜齿轮","速比、输出扭矩与安装法兰确认","输送驱动、转台、升降"],
-  ["V带轮 / 平皮带轮","pulley","按带型与节径","动平衡等级按转速要求","风机、输送驱动"],
-  ["免键胀套","coupling","胀紧连接套","免键槽传递扭矩，对中精度高可拆卸","带轮、齿轮与轴连接"],
-  ["圆皮带 / 张力调整器","roundbelt","聚氨酯圆带","轻载传动与张紧调节，热熔接头定尺","小型输送、传动张紧"],
-  ["磁力传动轮","magnet","非接触磁耦合","无接触传递扭矩，过载打滑保护","洁净、密封传动"]]},
- {cat:"输送传送",items:[
-  ["输送滚筒","roller","Ø25–Ø89 · 镀锌/不锈钢","无动力与动力滚筒，轴端形式按机架定","滚筒输送线、周转线"],
-  ["皮带输送单元","belt","PVC / PU 皮带","带宽、线速与驱动位置按节拍配置","装配线、包装线"],
-  ["倍速链","chain","节距与链宽系列","工装板倍速运行，挡停机构配套","装配线、检测线"],
-  ["惰轮 / 张紧轮","pulley","带轴承型","皮带链条张紧与导向，轮面材质可选","传动张紧、导向"],
-  ["流利条","flowrail","滚轮式 / 滚珠式","货架滑道先进先出，承重按轮距校核","周转货架、线边仓"],
-  ["转弯滚筒组","roller","锥形滚筒","弯道输送保持产品姿态，半径按场地定","输送线转弯段"],
-  ["平皮带 / 同步带（输送用）","belt","PVC / PU / 橡胶","带宽、厚度、花纹按物料与环境选","皮带线、爬坡线"],
-  ["包胶轴承 / 万向球","roller","聚氨酯包胶 / 钢球型","工件任意方向移动与转向，桌面流转","装配台、检测台、转运台"]]},
- {cat:"定位固定",items:[
-  ["定位销","pin","圆柱 / 菱形 / 弹簧型","配合公差与导入倒角，工装定位基准","治具定位、换型定位"],
-  ["快速夹钳","clamp","水平式 / 垂直式 / 推拉式","夹紧力与开启角度按工件选","焊接治具、检测工装"],
-  ["磁铁组件","magnet","钕铁硼 / 铁氧体","吸力与耐温等级确认，带安装孔型可选","门吸附、工件吸附定位"],
-  ["限位挡块","stop","聚氨酯 / 钢制","缓冲限位，硬度与安装方式可选","滑台限位、防撞"],
-  ["弹簧柱塞","pin","球头 / 销型","分度定位与锁止，弹簧力可选","档位定位、快拆结构"],
-  ["夹紧手柄 / 把手","handle","可调位手柄 / 桥型拉手","螺纹规格与握持尺寸按设备选","防护门、调节锁紧"],
-  ["止动销 / 止动块","stop","弹簧止动销","快速锁止与分度定位，拉环式操作","滑台锁止、档位定位"],
-  ["调整螺钉 / 调整块","pin","球头调整螺钉","水平与间隙微调，锁紧螺母防松","设备调平、定位微调"],
-  ["固定夹 / 压板","clamp","侧压式 / 下压式","工件快速装夹，夹紧力按工况选","加工治具、检测工装"]]}
-];
-var partsCat="直线运动";
-function renderParts(){
-  $("#partsTabs").innerHTML=PARTS.map(function(g){
-    return '<button type="button" class="chip'+(g.cat===partsCat?" on":"")+'" data-pcat="'+g.cat+'">'+g.cat+'</button>';
-  }).join("");
-  $$("#partsTabs [data-pcat]").forEach(function(b){b.addEventListener("click",function(){partsCat=b.getAttribute("data-pcat");renderParts()})});
-  var grp=PARTS.filter(function(g){return g.cat===partsCat})[0];
-  $("#partsCount").innerHTML="<b>"+grp.cat+"</b> · 共 "+grp.items.length+" 类零件 · 按规格询价";
-  $("#partsGrid").innerHTML=grp.items.map(function(it,i){
-    return '<article class="pcard"><div class="art">'+partArt(it[1])+'</div>'+
-      '<h3>'+it[0]+'</h3><div class="tags"><span>'+grp.cat+'</span></div>'+
-      '<div class="meta"><span><b style="color:var(--ink)">规格</b> '+it[2]+'</span><span>'+it[3]+'</span><span>应用：'+it[4]+'</span></div>'+
-      '<div class="price"><b style="font-size:16px">按规格询价</b> <small>型号确认后报价</small></div>'+
-      '<div class="acts"><button class="btn btn-ghost" type="button" data-part-inq="'+i+'">咨询选型</button>'+
-      '<button class="btn btn-orange" type="button" data-part-add="'+i+'">加入询价</button></div></article>';
-  }).join("");
-  $$("#partsGrid [data-part-add]").forEach(function(b){b.addEventListener("click",function(){
-    var it=grp.items[+b.getAttribute("data-part-add")];
-    var exist=basket.filter(function(x){return x.title===it[0]})[0];
-    if(exist){exist.qty+=1;exist.detail=grp.cat+" · "+it[2]+" · 数量 "+exist.qty+"（具体型号询价确认）"}
-    else basket.push({title:it[0],detail:grp.cat+" · "+it[2]+" · 数量 1（具体型号询价确认）",qty:1,total:null});
-    renderBasket();toast("已加入询价篮："+it[0]);
-  })});
-  $$("#partsGrid [data-part-inq]").forEach(function(b){b.addEventListener("click",function(){
-    var it=grp.items[+b.getAttribute("data-part-inq")];
-    var note=$("#inqNote");
-    note.value=(note.value?note.value+"\n":"")+"咨询选型【"+it[0]+"】（"+it[2]+"）：负载/转速/行程__，安装尺寸__，数量__。";
-    showView("inquiry");toast("已把"+it[0]+"选型需求带进询价单");
-  })});
+var PARTS=[{"cat": "直线运动", "items": [["导向轴（镀铬光轴）", "shaft", "导向轴", ["Ø6", "Ø8", "Ø10", "Ø12", "Ø16", "Ø20", "Ø25", "Ø30", "Ø40", "Ø50"], "高碳铬轴承钢镀硬铬，定尺切割，端面攻牙/台阶加工可选", "模组、升降机构、导向定位"], ["直线轴承 LM 型", "linbearing", "直线轴承", ["LM6UU", "LM8UU", "LM10UU", "LM12UU", "LM16UU", "LM20UU", "LM25UU", "LM30UU", "LM40UU", "LM50UU"], "与导向轴配合低摩擦直线运动，双侧密封圈防尘", "滑台、升降台、检测工位"], ["法兰直线轴承", "linbearing", "直线轴承", ["LMF8UU", "LMF10UU", "LMF12UU", "LMF16UU", "LMF20UU", "LMF25UU", "LMF30UU"], "圆法兰/方法兰/椭圆法兰，螺栓直接固定安装面", "升降导向、压装机构"], ["开口直线轴承", "linearbushing2", "直线轴承", ["LM12OP", "LM16OP", "LM20OP", "LM25OP", "LM30OP", "LM40OP"], "开口型配轴支座使用，可整段支撑长行程导向轴", "长行程滑台、龙门移动轴"], ["直线轴承座单元 SC 型", "shaft", "导向轴", ["SC8UU", "SC10UU", "SC12UU", "SC16UU", "SC20UU", "SC25UU", "SC30UU"], "轴承+铝座一体，安装孔位标准化，开箱即装", "简易滑台、导向机构"], ["滚珠导轨·方滑块", "rail", "滚珠导轨", ["HGR15", "HGR20", "HGR25", "HGR30", "HGR35", "HGR45"], "四列钢球45°接触，精度等级与预压可选，滑块数按载荷校核", "CNC、自动化设备直线轴"], ["滚珠导轨·法兰滑块", "rail", "滚珠导轨", ["HGW15", "HGW20", "HGW25", "HGW30", "HGW35", "HGW45"], "宽法兰滑块抗扭矩强，安装面螺纹/通孔可选", "重载滑台、桁架横梁"], ["微型直线导轨", "rail", "滚珠导轨", ["MGN7", "MGN9", "MGN12", "MGN15", "MGW12", "MGW15"], "不锈钢微型导轨，轻载高精度，滑块长度可选", "小型检测、点胶、半导体设备"], ["滚珠丝杠副", "screw", "滚珠丝杠", ["SFU1204", "SFU1605", "SFU1610", "SFU2005", "SFU2010", "SFU2505", "SFU2510", "SFU3205"], "公称直径×导程选型，精度C7/C5，螺母预压可选", "定位进给、升降、压装机构"], ["丝杠螺母（法兰型）", "ballnut", "滚珠丝杠", ["SFU1605螺母", "SFU2005螺母", "SFU2505螺母", "DFU2005双螺母"], "单螺母/双螺母消隙，法兰安装孔位按图纸确认", "丝杠维修更换、改造升级"], ["丝杠支撑座", "shaftsupport", "丝杠附件", ["BK10", "BK12", "BK15", "BF10", "BF12", "BF15", "EK10", "EF10"], "固定端角接触轴承组+支撑端深沟球，锁紧螺母配套", "滚珠丝杠两端支撑"], ["梯形丝杠", "screw", "滚珠丝杠", ["Tr12×3", "Tr16×4", "Tr20×4", "Tr25×5", "Tr30×6", "Tr40×7"], "自锁性好，铜螺母/工程塑料螺母可选，适合低速升降", "升降台、手动调节机构"], ["丝杠型直线模组", "module", "直线模组", ["宽40型", "宽60型", "宽80型", "宽100型", "宽120型"], "滚珠丝杠+导轨一体，行程与电机法兰按工况配置", "搬运、上下料、点胶涂布"], ["同步带型直线模组", "module", "直线模组", ["宽40型", "宽60型", "宽80型", "宽100型"], "长行程高速，同步带张紧可调，限位感应可选", "长行程搬运、喷涂、检测"], ["精密滑台", "guidedcylinder", "直线模组", ["X轴滑台", "XY叠加滑台", "交叉滚子滑台", "燕尾槽滑台"], "交叉滚子/燕尾导向，微调旋钮与锁紧可选", "光学调整、精密定位工位"], ["交叉滚子导轨", "crossroller", "滚珠导轨", ["VR3", "VR4", "VR6", "VR9", "VR12"], "滚子交叉排列高刚度微行程，预压可调", "精密滑台、测量仪器"], ["滚珠花键轴套", "spline", "花键", ["Ø10", "Ø13", "Ø16", "Ø20", "Ø25", "Ø30"], "传递扭矩同时轴向滑动，法兰型/直筒型可选", "升降旋转机构、传动轴"], ["导向轴支座", "shaftsupport", "导向轴", ["SK8", "SK10", "SK12", "SK16", "SK20", "SK25", "SHF12", "SHF16", "SHF20"], "导向轴端部固定，立式/卧式安装形式可选", "导向轴安装固定"], ["轴固定环", "shaftsupport", "导向轴", ["开口型Ø10", "开口型Ø12", "开口型Ø16", "开口型Ø20", "开口型Ø25"], "轴向定位防窜动，螺钉锁紧不伤轴面", "导向轴、传动轴限位"], ["无油衬套", "bushing2", "衬套", ["内径Ø10", "内径Ø12", "内径Ø16", "内径Ø20", "内径Ø25", "内径Ø30"], "铜合金镶石墨自润滑，免维护，低速重载", "摆臂、模具导向、铰链"], ["法兰无油衬套", "bushing2", "衬套", ["内径Ø12", "内径Ø16", "内径Ø20", "内径Ø25", "内径Ø30"], "带法兰定位防脱出，压入机架孔安装", "铰链座、摆臂支点"], ["电缆保护链（拖链）", "dragchain", "拖链", ["内宽15", "内宽25", "内宽38", "内宽50", "内宽75", "内宽100"], "桥式/半封闭/全封闭，弯曲半径按线径气管选", "模组、桁架、移动工位"], ["导轨限位挡块", "stop", "导轨附件", ["15规格", "20规格", "25规格", "30规格", "35规格"], "夹紧导轨防滑块脱出，带缓冲垫可选", "导轨端部限位、防撞"], ["直线导轨防尘盖条", "rail", "导轨附件", ["15规格", "20规格", "25规格", "30规格", "35规格", "45规格"], "覆盖导轨安装孔防尘防屑，钢带/塑料可选", "粉尘工况导轨防护"]]}, {"cat": "轴承类", "items": [["深沟球轴承", "bearing", "球轴承", ["6200", "6201", "6202", "6203", "6204", "6205", "6206", "6208", "6210", "6305", "6308"], "ZZ铁盖/2RS橡胶密封，游隙C0/C3按转速温度选", "电机、滚筒、传动轴支撑"], ["不锈钢深沟球轴承", "bearing", "球轴承", ["S6201", "S6202", "S6203", "S6204", "S6205", "S6206"], "食品/潮湿环境耐腐蚀，密封形式可选", "食品设备、清洗工位"], ["角接触球轴承", "bearing", "球轴承", ["7001C", "7002C", "7003C", "7004C", "7205C", "7206C", "7305C"], "15°/25°/40°接触角，成对DB/DF安装承受轴向载荷", "滚珠丝杠固定端、主轴"], ["调心球轴承", "bearing", "球轴承", ["1204", "1205", "1206", "1207", "1305", "1306", "2205"], "自动调心补偿轴线偏斜，紧定套安装可选", "长轴支撑、输送轴"], ["圆柱滚子轴承", "bearing", "滚子轴承", ["NU205", "NJ205", "NU206", "NJ206", "NU308", "NJ308"], "径向承载大，内圈可分离便于安装", "齿轮箱、重载传动轴"], ["圆锥滚子轴承", "bearing", "滚子轴承", ["30204", "30205", "30206", "30208", "30305", "32008"], "成对安装承受径向+单向轴向载荷，游隙可调", "减速机、车轮轴、转台"], ["推力球轴承", "bearing", "推力轴承", ["51101", "51102", "51103", "51104", "51105", "51106", "51205"], "承受单向轴向载荷，座圈/轴圈分体安装", "旋转台、升降丝杠"], ["推力滚子轴承", "bearing", "推力轴承", ["81205", "81206", "81207", "89305", "89306"], "轴向承载大，低速重载工况", "重载转台、压力机"], ["滚针轴承", "bearing", "滚子轴承", ["NK15/16", "NK20/16", "NK25/20", "HK1212", "HK1616", "HK2020"], "径向紧凑高承载，配淬硬轴面或内圈使用", "摆臂、凸轮、减速机构"], ["带座轴承 UCP 立式", "seat", "带座轴承", ["UCP204", "UCP205", "UCP206", "UCP207", "UCP208", "UCP210"], "铸铁立式座，紧定螺钉锁紧，油嘴加脂", "输送线滚筒轴、传动轴"], ["带座轴承 UCF 方形", "seat", "带座轴承", ["UCF204", "UCF205", "UCF206", "UCF207", "UCF208"], "方形法兰座，四孔安装抗扭", "传动轴、搅拌轴支撑"], ["带座轴承 UCFL 菱形", "seat", "带座轴承", ["UCFL204", "UCFL205", "UCFL206", "UCFL207", "UCFL208"], "菱形两孔座，安装空间紧凑", "输送轴、风机轴"], ["外球面轴承", "seat", "带座轴承", ["UC204", "UC205", "UC206", "UC207", "UC208", "UC210"], "球面外圈调心，与各类轴承座自由组合", "维修更换、座体组合"], ["关节轴承·杆端型", "joint", "关节轴承", ["SI8T/K", "SI10T/K", "SI12T/K", "SI16T/K", "SA10T/K", "SA12T/K"], "内/外螺纹杆端，补偿角度偏心，长度可调", "气缸杆端、连杆机构"], ["向心关节轴承", "joint", "关节轴承", ["GE15ES", "GE20ES", "GE25ES", "GE30ES", "GE35ES"], "球面滑动副承受倾斜载荷，需润滑维护", "液压缸耳环、摆动支点"], ["凸轮随动器", "camfollower", "滚轮轴承", ["CF5", "CF6", "CF8", "CF10", "CF12", "CF16", "CF18"], "螺栓型滚轮沿凸轮槽滚动导向，偏心套微调可选", "凸轮机构、导向槽"], ["交叉滚子轴承", "crossroller", "回转轴承", ["内径Ø50", "内径Ø80", "内径Ø100", "内径Ø150", "内径Ø200"], "薄型高刚度，径向轴向倾覆载荷一并承受", "机器人关节、精密转台"], ["回转支承", "slewing", "回转轴承", ["外径Ø300", "外径Ø400", "外径Ø500", "外径Ø650", "外径Ø800"], "内齿/外齿/无齿，安装孔位按图纸确认", "转台、吊装、自动化回转工位"], ["法兰轴承座组件", "seat", "带座轴承", ["方形座", "菱形座", "圆形座", "立式座"], "与外球面轴承配套，安装面形式按机架定", "输送轴、传动轴支撑"], ["轴承锁紧螺母", "pin", "轴承附件", ["M10×1", "M12×1", "M15×1", "M17×1", "M20×1", "M25×1.5"], "圆螺母+止退垫圈，丝杠与主轴轴向锁紧", "丝杠支撑、主轴锁紧"], ["含油轴承（粉末冶金）", "bushing2", "衬套", ["内径Ø6", "内径Ø8", "内径Ø10", "内径Ø12", "内径Ø16"], "多孔含油自润滑，低成本低速轻载", "小型电机、风扇、玩具机构"], ["陶瓷球轴承", "bearing", "球轴承", ["608陶瓷", "6201陶瓷", "6202陶瓷", "6203陶瓷"], "氮化硅球绝缘耐腐蚀，高速低摩擦", "高速主轴、腐蚀环境"], ["转轴 / 悬臂销", "shaft", "轴承附件", ["Ø8", "Ø10", "Ø12", "Ø16", "Ø20", "Ø25"], "带肩/螺纹型支点轴，表面硬化处理", "连杆、摆臂、门铰"], ["万向球（牛眼轴承）", "roller", "滚轮轴承", ["Ø15", "Ø22", "Ø30", "Ø38", "Ø50"], "工件任意方向移动转向，法兰/螺杆安装可选", "装配台、检测台、转运台"]]}, {"cat": "连结机构", "items": [["工业铰链 / 合页", "hinge", "铰链", ["锌合金小号", "锌合金中号", "锌合金大号", "不锈钢型"], "角度可调型可选，按门重与开启角度选规格", "防护门、柜门、电箱门"], ["阻尼铰链", "hinge", "铰链", ["扭矩0.5N·m", "扭矩1N·m", "扭矩2N·m", "扭矩3N·m"], "任意角度悬停，缓慢开合防砸手", "上翻盖、显示屏支架"], ["脱卸式铰链", "hinge", "铰链", ["左脱卸", "右脱卸", "不锈钢型"], "门扇可快速拆下维护，插销定位", "设备检修门、围栏门"], ["万向节·单节", "universaljoint", "万向节", ["Ø12", "Ø16", "Ø20", "Ø25", "Ø32", "Ø40"], "补偿轴线角度偏差传递扭矩，键槽/螺纹连接可选", "传动轴连接、手动调节"], ["万向节·双节", "universaljoint", "万向节", ["Ø16", "Ø20", "Ø25", "Ø32", "Ø40"], "双节补偿平行偏心，恒速传动", "偏心轴连接、调节机构"], ["浮动接头", "floatingjoint", "接头", ["M5×0.8", "M6×1", "M8×1.25", "M10×1.25", "M14×1.5", "M18×1.5"], "吸收气缸与负载偏心，保护缸杆密封", "气缸推拉机构"], ["球头连接杆端", "joint", "接头", ["M6", "M8", "M10", "M12", "M16"], "球头+球窝快拆连接，角度摆动自由", "连杆、油门拉杆、机构连接"], ["连杆机构组件", "link", "连杆", ["杆端M8", "杆端M10", "杆端M12", "杆端M16"], "杆端轴承+连接杆，长度可调，防松螺母配套", "同步开合、摆动机构"], ["气弹簧", "gasspring", "支撑", ["支撑力50N", "支撑力100N", "支撑力150N", "支撑力200N", "支撑力300N"], "柜门支撑缓冲，行程与安装距确认，锁止型可选", "上翻门、防护罩"], ["液压支撑杆（阻尼器）", "gasspring", "支撑", ["行程100", "行程150", "行程200", "行程250"], "缓慢下降防冲击，拉压双向阻尼可选", "重型盖板、安全门"], ["旋转接头", "rotaryjoint", "接头", ["单通路G1/4", "单通路G3/8", "双通路", "多通路"], "旋转部件气路液路导入，密封形式按介质选", "转台、卷绕设备"], ["台阶螺丝（等高螺丝）", "pin", "销轴", ["Ø6", "Ø8", "Ø10", "Ø12", "Ø16"], "等高定位与铰链支点，公差等级可选", "治具、翻转机构"], ["铰链销座", "shaftsupport", "销轴", ["立式座", "卧式座", "法兰座"], "铰链支点支撑，配台阶螺丝使用", "翻转门、摆臂支点"], ["连接拉杆", "link", "连杆", ["M8", "M10", "M12", "M16", "M20"], "双头螺纹拉杆，长度定尺，配关节轴承", "同步机构、气缸连杆"], ["快速连接销", "pin", "销轴", ["Ø6", "Ø8", "Ø10", "Ø12", "Ø16"], "弹簧钢珠锁止，拉环快拆免工具", "快拆结构、定位连接"], ["折叠支撑杆", "link", "支撑", ["小号", "中号", "大号", "不锈钢型"], "展开锁止折叠收纳，桌面盖板支撑", "工作台翻板、检修盖"], ["法兰连接盘", "coupling", "法兰", ["Ø60", "Ø80", "Ø100", "Ø125", "Ø160"], "轴端法兰转接，止口定位孔位按图纸", "电机转接、轴连接"], ["轴套连接器", "coupling", "法兰", ["内径Ø12", "内径Ø16", "内径Ø20", "内径Ø25"], "两轴对接锁紧，夹紧式不伤轴", "延长轴、维修对接"], ["弹性柱销联轴组件", "coupling", "法兰", ["Ø80", "Ø100", "Ø125", "Ø160"], "柱销+弹性套缓冲减振，径向可拆", "泵、风机传动连接"], ["旋转轴支座", "seat", "销轴", ["立式", "卧式", "法兰式"], "转轴两端支撑，带轴承免维护", "翻转机构、卷筒轴"], ["门吸 / 磁力扣组件", "magnet", "接头", ["小号", "中号", "大号"], "柜门吸附定位，吸力等级可选", "电箱门、检修门"], ["拉紧器 / 花篮螺丝", "link", "连杆", ["M6", "M8", "M10", "M12"], "钢丝绳/拉杆张紧调节，钩环形式可选", "围栏拉紧、吊装调节"], ["支撑脚连接件", "shaftsupport", "法兰", ["法兰型", "球铰型", "螺纹型"], "设备脚与机架连接，角度自适应", "设备调平、框架支撑"], ["角度调节支架", "hinge", "铰链", ["棘轮型", "摩擦锁紧型", "齿盘型"], "多档角度定位锁紧，承载扭矩确认", "显示器、传感器支架"]]}, {"cat": "传动类", "items": [["梅花联轴器", "coupling", "联轴器", ["Ø30", "Ø40", "Ø55", "Ø65", "Ø80", "Ø95"], "弹性梅花垫缓冲，轴孔键槽按轴径加工", "电机与丝杠、减速机连接"], ["膜片联轴器", "coupling", "联轴器", ["单膜片Ø39", "单膜片Ø52", "双膜片Ø52", "双膜片Ø68"], "零回转间隙高刚度，精密伺服传动", "伺服电机、编码器连接"], ["刚性联轴器", "coupling", "联轴器", ["夹紧型Ø25", "夹紧型Ø32", "夹紧型Ø40", "法兰型"], "同轴度高时刚性连接，夹紧式拆装方便", "同轴延长、主轴连接"], ["波纹管联轴器", "coupling", "联轴器", ["Ø20", "Ø26", "Ø32", "Ø40"], "高扭转刚度低惯量，补偿三向偏差", "编码器、小型伺服"], ["同步带轮", "pulley", "带轮", ["HTD3M-20齿", "HTD3M-30齿", "HTD5M-20齿", "HTD5M-30齿", "HTD8M-24齿", "XL-20齿"], "齿形齿数带宽按功率速度校核，挡边可选", "模组驱动、输送传动"], ["同步带", "timingbelt", "皮带", ["HTD3M", "HTD5M", "HTD8M", "XL", "L", "MXL"], "节线长按中心距齿数计算，橡胶/聚氨酯可选", "模组、输送、传动"], ["滚子链条", "chain", "链条", ["06B", "08B", "10B", "12B", "16B", "双排08B"], "节距与排数按载荷速度选，接头形式确认", "输送线、提升机构"], ["链轮", "chain", "链轮", ["08B-15齿", "08B-20齿", "10B-18齿", "12B-15齿", "16B-13齿"], "齿数按速比中心距定，淬火齿面可选", "链传动驱动端"], ["直齿轮", "gear", "齿轮", ["模数1", "模数1.5", "模数2", "模数2.5", "模数3", "模数4"], "精度等级与材质热处理按载荷选，齿数定尺", "长行程移动、旋转驱动"], ["斜齿轮", "gear", "齿轮", ["模数1.5", "模数2", "模数2.5", "模数3"], "啮合平稳噪声低，左右旋成对确认", "减速传动、主轴驱动"], ["锥齿轮", "bevelgear", "齿轮", ["模数1.5", "模数2", "模数2.5", "模数3", "模数4"], "90°换向传动，速比1:1至1:3可选", "换向机构、手动调节"], ["齿条", "rack", "齿轮", ["模数1.5", "模数2", "模数3", "模数4"], "长度500/1000/2000拼接，斜齿配斜齿轮", "龙门长行程移动轴"], ["行星减速机", "reducer", "减速机", ["速比3", "速比5", "速比10", "速比20", "速比50", "速比100"], "输出扭矩与安装法兰确认，背隙等级可选", "输送驱动、转台、升降"], ["蜗轮蜗杆减速机", "wormgear", "减速机", ["速比10", "速比20", "速比30", "速比40", "速比60"], "自锁性好，输出轴方向与法兰形式可选", "升降、翻转、输送"], ["斜齿轮减速机", "reducer", "减速机", ["速比5", "速比10", "速比20", "速比40"], "效率高噪声低，卧式/立式安装可选", "输送线主驱动"], ["V带轮", "pulley", "带轮", ["A型", "B型", "C型", "双槽型"], "按带型节径选，动平衡等级按转速", "风机、输送驱动"], ["平皮带轮", "pulley", "带轮", ["Ø60", "Ø80", "Ø100", "Ø125", "Ø160"], "轮面凸面防跑偏，包胶可选", "皮带输送驱动"], ["免键胀套", "coupling", "联轴器", ["内径Ø20", "内径Ø25", "内径Ø30", "内径Ø35", "内径Ø40"], "免键槽传递扭矩，对中精度高可拆卸", "带轮齿轮与轴连接"], ["聚氨酯圆皮带", "roundbelt2", "皮带", ["Ø3", "Ø4", "Ø5", "Ø6", "Ø8", "Ø10"], "轻载传动，热熔接头定尺，粗面防滑可选", "小型输送、传动张紧"], ["张力调整器", "pulley", "带轮", ["弹簧型", "丝杆型", "偏心型"], "皮带链条张紧调节，行程按中心距选", "传动张紧维护"], ["磁力传动轮", "magnet", "减速机", ["小扭矩", "中扭矩", "大扭矩"], "非接触磁耦合，过载打滑保护", "洁净、密封传动"], ["伺服电机", "servo", "电机", ["100W", "200W", "400W", "750W", "1kW", "1.5kW"], "法兰与编码器分辨率确认，抱闸可选", "精密定位、模组驱动"], ["步进电机", "stepper", "电机", ["42型", "57型", "86型", "110型"], "保持扭矩与驱动器电流匹配，减速型可选", "低成本定位、送料机构"], ["旋转编码器", "encoder", "电机", ["增量式1000线", "增量式2500线", "绝对值单圈", "绝对值多圈"], "输出形式与轴径/空心轴确认", "位置反馈、测速测长"], ["电磁制动器", "reducer", "电机", ["断电制动", "通电制动", "磁粉制动"], "制动扭矩与安装法兰确认", "升降防坠、张力控制"], ["伺服驱动器", "servo", "电机", ["200W级", "400W级", "750W级", "1kW级"], "与电机功率编码器匹配，通讯形式确认", "伺服系统配套"]]}, {"cat": "输送传送", "items": [["无动力滚筒", "roller", "滚筒", ["Ø25", "Ø38", "Ø50", "Ø60", "Ø76", "Ø89"], "镀锌/不锈钢筒体，轴端形式按机架孔位定", "滚筒输送线、周转线"], ["动力滚筒（链轮型）", "roller", "滚筒", ["Ø50单链轮", "Ø60双链轮", "Ø76双链轮", "Ø89双链轮"], "链条驱动，节距齿数与链条匹配", "动力滚筒线"], ["包胶滚筒", "roller", "滚筒", ["Ø50包胶", "Ø60包胶", "Ø76包胶", "Ø89包胶"], "聚氨酯/橡胶包胶增摩擦护产品，硬度可选", "易滑易损产品输送"], ["锥形转弯滚筒", "roller", "滚筒", ["转弯半径600", "转弯半径900", "转弯半径1200"], "弯道保持产品姿态，锥度按半径计算", "输送线转弯段"], ["皮带输送单元", "belt", "皮带线", ["带宽200", "带宽300", "带宽400", "带宽500", "带宽600"], "PVC/PU皮带，线速驱动位置按节拍配置", "装配线、包装线"], ["PVC输送皮带", "conveyor-belt", "皮带", ["带宽300", "带宽400", "带宽500", "带宽600", "带宽800"], "厚度花纹按物料环境选，接头形式确认", "皮带线、爬坡线"], ["PU食品级皮带", "conveyor-belt", "皮带", ["带宽300", "带宽400", "带宽500", "带宽600"], "食品级耐油耐清洗，挡边裙边可选", "食品、医药输送"], ["倍速链", "chain", "链条", ["节距25.4", "节距31.75", "节距38.1"], "工装板倍速运行，挡停机构配套，链宽系列选", "装配线、检测线"], ["输送链板", "chain", "链条", ["链宽82.6", "链宽114.3", "链宽152.4"], "不锈钢/塑料链板，转弯型可选", "饮料、包装输送"], ["惰轮 / 张紧轮", "pulley", "滚筒", ["Ø40", "Ø50", "Ø60", "Ø80"], "带轴承型，皮带链条张紧导向", "传动张紧、导向"], ["流利条·滚轮式", "flowrail", "流利条", ["节距33", "节距40", "节距50"], "货架滑道先进先出，承重按轮距校核", "周转货架、线边仓"], ["流利条·滚珠式", "flowrail", "流利条", ["钢珠型", "不锈钢珠型"], "重载滑道，金属框耐冲击", "模具、重型周转"], ["万向球台面组件", "roller", "滚筒", ["Ø25球", "Ø38球", "Ø50球"], "任意方向流转，桌面阵列布置", "装配台、检测台"], ["包胶轴承滚轮", "roller", "滚筒", ["Ø30", "Ø40", "Ø50", "Ø60"], "聚氨酯包胶静音护面，螺杆安装可选", "导向轮、压轮"], ["滚筒支架轴承座", "seat", "滚筒", ["内径Ø12座", "内径Ø15座", "内径Ø17座"], "冲压/铸铁座，滚筒轴端支撑", "滚筒线机架"], ["输送导向护栏", "flowrail", "导向", ["固定式", "可调式", "滚轮护栏"], "宽度可调适应多规格产品，支架配套", "皮带线、滚筒线导向"], ["阻挡定位机构", "stop", "导向", ["气动挡停", "机械挡停", "缓冲挡停"], "工装板定位挡停，缓冲防冲击可选", "倍速链线定位工位"], ["网带（金属网链）", "chain", "链条", ["网宽300", "网宽400", "网宽600"], "耐高温烘干清洗，网孔节距按产品选", "烘干线、清洗线"], ["刮板输送链", "chain", "链条", ["节距50", "节距63", "节距80"], "刮板带料提升，耐磨链板可选", "颗粒物料提升"], ["辊道护边 / 挡边轮", "roller", "导向", ["立式挡边轮", "卧式挡边轮"], "防止产品跑偏掉落，位置可调", "滚筒线两侧导向"], ["工装板定位销组件", "pin", "导向", ["圆柱销", "菱形销", "浮动销"], "工装板重复定位，衬套配套", "倍速链工装板定位"], ["分拣推杆机构", "module", "导向", ["气动推杆", "电动推杆"], "横向分拣推出，行程推力确认", "分拣线、剔除工位"], ["转弯输送机组件", "belt", "皮带线", ["90°转弯", "180°转弯"], "扇形皮带/锥滚筒转弯，半径按场地定", "产线布局转弯"], ["爬坡输送皮带（挡板型）", "conveyor-belt", "皮带", ["挡板高30", "挡板高50", "挡板高80"], "挡板裙边防滑落，爬坡角度确认", "上料提升输送"]]}, {"cat": "定位固定", "items": [["定位销·圆柱型", "pin", "定位销", ["Ø4", "Ø5", "Ø6", "Ø8", "Ø10", "Ø12", "Ø16"], "配合公差与导入倒角，工装定位基准，带肩可选", "治具定位、换型定位"], ["定位销·菱形型", "dowel", "定位销", ["Ø6", "Ø8", "Ø10", "Ø12", "Ø16"], "与圆柱销配对一面两销定位，消除过定位", "工装板、模具定位"], ["弹簧定位销", "pin", "定位销", ["Ø5", "Ø6", "Ø8", "Ø10"], "弹簧伸缩自动定位，拉环释放可选", "快换工装、分度定位"], ["快速夹钳·水平式", "toggle2", "夹钳", ["小号", "中号", "大号"], "夹紧力与开启角度按工件选，底座形式确认", "焊接治具、检测工装"], ["快速夹钳·垂直式", "clamp", "夹钳", ["小号", "中号", "大号"], "手柄垂直压紧，空间受限工位适用", "工装压紧、木工夹持"], ["快速夹钳·推拉式", "toggle2", "夹钳", ["行程30", "行程40", "行程60"], "推拉锁止定位，行程按工件尺寸选", "定位锁止、门锁紧"], ["钕铁硼磁铁", "magnet", "磁铁", ["Ø10×5", "Ø15×5", "Ø20×10", "Ø25×10", "方块型"], "吸力与耐温等级确认，带安装孔型可选", "门吸附、工件吸附定位"], ["磁力座 / 开关磁座", "magnet", "磁铁", ["小号", "中号", "大号"], "开关控制磁力通断，百分表支架配套", "检测定位、临时固定"], ["限位挡块", "stop", "限位", ["聚氨酯型", "钢制型", "带缓冲型"], "缓冲限位，硬度与安装方式可选", "滑台限位、防撞"], ["油压缓冲器", "shockabsorber", "限位", ["M8×0.75", "M10×1", "M14×1.5", "M20×1.5"], "吸收冲击平稳减速，行程能量按负载选", "气缸行程末端、滑台防撞"], ["弹簧柱塞·球头型", "springplunger", "柱塞", ["M5", "M6", "M8", "M10", "M12"], "分度定位与锁止，弹簧力轻重可选", "档位定位、快拆结构"], ["弹簧柱塞·销型", "springplunger", "柱塞", ["M6", "M8", "M10", "M12"], "销头插入定位孔锁止，拉拔释放", "滑台锁止、分度盘"], ["可调位夹紧手柄", "handle", "手柄", ["M6", "M8", "M10", "M12"], "棘轮可调角度避干涉，螺纹/螺母型可选", "防护门、调节锁紧"], ["桥型拉手 / 把手", "handle", "手柄", ["孔距64", "孔距96", "孔距128", "孔距160"], "铝合金/尼龙，门宽按孔距选", "设备门、抽屉、盖板"], ["止动销（分度销）", "pin", "定位销", ["Ø6", "Ø8", "Ø10", "Ø12"], "快速锁止分度定位，拉环式操作，自锁型可选", "滑台锁止、档位定位"], ["球头调整螺钉", "pin", "调整", ["M6", "M8", "M10", "M12"], "水平间隙微调，锁紧螺母防松", "设备调平、定位微调"], ["压板 / 固定夹", "clamp", "夹钳", ["小号", "中号", "大号"], "工件快速装夹，阶梯压板高度可调", "加工治具、检测工装"], ["侧压夹紧器", "clamp", "夹钳", ["小号", "中号", "大号"], "侧向推压定位，低轮廓不干涉加工", "CNC工装、检测治具"], ["V型块", "stop", "定位块", ["90°小号", "90°中号", "120°型"], "圆柱工件定位支撑，带磁型可选", "轴类检测、装配定位"], ["等高块 / 平行垫块", "stop", "定位块", ["厚度10", "厚度15", "厚度20", "厚度25"], "工件垫高找平，成对精度确认", "加工装夹、检测垫高"], ["快速锁紧销", "pin", "定位销", ["Ø8", "Ø10", "Ø12", "Ø16"], "钢珠锁止快拆，握柄形式可选", "快换工装、连接锁止"], ["工装夹具底座板", "module", "定位块", ["200×200", "300×300", "400×400"], "孔系定位板，孔距25/50系列", "柔性工装、检测平台"], ["压紧螺栓组件", "clamp", "夹钳", ["M8", "M10", "M12", "M16"], "压板+螺栓+垫块成套，夹紧力确认", "机床装夹、重型固定"], ["橡胶缓冲垫脚", "stop", "限位", ["Ø30", "Ø40", "Ø50", "Ø60"], "减振防滑，螺纹调节高度可选", "设备支撑、限位缓冲"]]}, {"cat": "气动元件", "items": [["标准气缸 SC 型", "cylinder", "气缸", ["缸径32", "缸径40", "缸径50", "缸径63", "缸径80", "缸径100"], "行程25–1000可选，磁性开关槽，安装附件配套", "推拉、压装、上下料"], ["薄型气缸", "guidedcylinder", "气缸", ["缸径20", "缸径25", "缸径32", "缸径40", "缸径50", "缸径63"], "短行程紧凑安装，内牙/外牙活塞杆可选", "夹紧、定位、顶升"], ["迷你气缸", "cylinder", "气缸", ["缸径10", "缸径12", "缸径16", "缸径20", "缸径25"], "不锈钢缸筒，轻载小型机构，行程定尺", "小型推料、挡停"], ["导杆气缸", "guidedcylinder", "气缸", ["缸径16", "缸径20", "缸径25", "缸径32", "缸径40"], "双导杆抗扭转抗侧载，精度重复定位", "升降、搬运、压装"], ["无杆气缸", "module", "气缸", ["缸径25", "缸径32", "缸径40", "缸径50"], "长行程省空间，磁耦/机械式可选", "长行程搬运、移载"], ["旋转气缸", "rotarycylinder", "气缸", ["缸径20", "缸径30", "缸径40", "缸径50"], "90°/180°摆动，缓冲调节，角度可调型可选", "翻转、转向工位"], ["夹爪气缸（气动手指）", "gripper", "气缸", ["缸径10", "缸径16", "缸径20", "缸径25", "缸径32"], "平行开闭/支点开闭，夹持力按工件重量校核", "抓取搬运、上下料"], ["滑台气缸", "guidedcylinder", "气缸", ["缸径6", "缸径8", "缸径12", "缸径16", "缸径25"], "精密滑台+气缸一体，重复精度高", "精密移载、检测工位"], ["阻挡气缸", "stop", "气缸", ["缸径20", "缸径32", "缸径40", "缸径50"], "工装板挡停带缓冲，滚轮头可选", "倍速链、流水线挡停"], ["二位五通电磁阀", "solenoid", "电磁阀", ["接口G1/8", "接口G1/4", "接口G3/8", "接口G1/2"], "单电控/双电控，电压DC24V/AC220V确认", "双作用气缸换向"], ["二位三通电磁阀", "solenoid", "电磁阀", ["接口G1/8", "接口G1/4", "接口G3/8"], "单作用气缸/真空控制，常闭常开可选", "单作用缸、吹气控制"], ["手动换向阀", "solenoid", "电磁阀", ["二位五通", "三位五通", "脚踏阀"], "手动/脚踏控制，急停泄压可选", "手动工位、安全控制"], ["节流阀（调速阀）", "fitting", "气源处理", ["M5", "G1/8", "G1/4", "G3/8"], "排气节流调速，弯头/直通形式可选", "气缸速度调节"], ["减压阀", "frl", "气源处理", ["接口G1/4", "接口G3/8", "接口G1/2", "接口G3/4"], "调压范围与压力表配套，溢流型可选", "气源压力设定"], ["气源三联件 FRL", "frl", "气源处理", ["接口G1/4", "接口G3/8", "接口G1/2", "接口G3/4"], "过滤+减压+油雾一体，自动排水可选", "整机气源入口"], ["空气过滤器", "frl", "气源处理", ["接口G1/4", "接口G3/8", "接口G1/2"], "滤芯精度5μm/40μm，压差指示可选", "气源净化"], ["油雾器", "frl", "气源处理", ["接口G1/4", "接口G3/8", "接口G1/2"], "滴油量可调，无给油气缸可省略", "气缸润滑"], ["快插接头", "fitting", "接头气管", ["PC4-M5", "PC6-01", "PC8-02", "PC10-03", "PC12-04"], "直通/弯头/三通/变径，管径螺纹对应选", "气管连接"], ["PU 气管", "airtube", "接头气管", ["Ø4", "Ø6", "Ø8", "Ø10", "Ø12", "Ø16"], "聚氨酯软管耐压耐折，颜色区分气路", "气路配管"], ["消声器", "fitting", "接头气管", ["M5", "G1/8", "G1/4", "G3/8", "G1/2"], "排气降噪，节流消声一体型可选", "电磁阀排气口"], ["真空吸盘", "vacuum", "真空", ["Ø10", "Ø15", "Ø20", "Ø30", "Ø40", "Ø50", "Ø80"], "单层/双层波纹，硅胶/丁腈材质按工件选", "吸取搬运板材玻璃"], ["真空发生器", "vacuumgen", "真空", ["小流量", "中流量", "大流量"], "压缩空气产生真空，带真空开关可选", "吸盘真空源"], ["压力开关", "sensor", "检测开关", ["数显型", "机械型"], "气压检测报警，输出形式确认", "气压监控、安全联锁"], ["磁性开关", "sensor", "检测开关", ["二线式", "三线式", "防水型"], "气缸位置检测，安装槽形式匹配缸体", "气缸到位信号"], ["光电传感器", "photoelectric", "检测开关", ["对射型", "反射型", "漫反射型"], "检测距离与输出NPN/PNP确认", "产品到位、计数检测"], ["接近开关", "sensor", "检测开关", ["M8", "M12", "M18", "M30"], "电感式金属检测，埋入/非埋入可选", "限位、计数、定位检测"], ["行程开关", "limit-switch", "检测开关", ["滚轮式", "直压式", "摆杆式"], "机械触点限位，防护等级确认", "行程限位、安全门"]]}];
+
+var PART_FLAT=[];
+PARTS.forEach(function(g){g.items.forEach(function(it,i){
+  PART_FLAT.push({id:g.cat+"-"+i,cat:g.cat,name:it[0],icon:it[1],sub:it[2],specs:it[3],desc:it[4],app:it[5]});
+})});
+var partsCat="全部",partsSub="全部",partsQuery="",partsSort="default",partsShown=24;
+var PART_CONFIRM={"直线运动":"负载、行程/轨长、精度等级、安装孔距","轴承类":"内径×外径×宽、密封形式、游隙、转速温度",
+"连结机构":"连接尺寸、角度行程、承载力、安装方式","传动类":"速比/齿数、扭矩功率、轴径键槽、安装法兰",
+"输送传送":"筒径带宽、长度中心距、载荷线速、轴端形式","定位固定":"定位尺寸、夹紧力、配合公差、安装孔位",
+"气动元件":"缸径行程、压力流量、电压接口、安装方式"};
+function partsFiltered(){
+  var toks=partsQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  var list=PART_FLAT.filter(function(p){
+    if(partsCat!=="全部"&&p.cat!==partsCat)return false;
+    if(partsSub!=="全部"&&p.sub!==partsSub)return false;
+    if(toks.length){
+      var hay=(p.cat+" "+p.sub+" "+p.name+" "+p.specs.join(" ")+" "+p.desc+" "+p.app).toLowerCase();
+      for(var i=0;i<toks.length;i++)if(hay.indexOf(toks[i])<0)return false;
+    }
+    return true;
+  });
+  if(partsSort==="name")list=list.slice().sort(function(a,b){return a.name.localeCompare(b.name,"zh")});
+  else if(partsSort==="specs")list=list.slice().sort(function(a,b){return b.specs.length-a.specs.length});
+  return list;
 }
-window.__gotoParts=function(cat){partsCat=cat;renderParts();showView("parts")};
+function renderParts(){
+  var tabs=[{cat:"全部",n:PART_FLAT.length}].concat(PARTS.map(function(g){return {cat:g.cat,n:g.items.length}}));
+  $("#partsTabs").innerHTML=tabs.map(function(t){
+    return '<button type="button" class="chip'+(t.cat===partsCat?" on":"")+'" data-pcat="'+t.cat+'">'+t.cat+' <small>'+t.n+'</small></button>';
+  }).join("");
+  var subs=[];
+  if(partsCat!=="全部"){
+    PARTS.filter(function(g){return g.cat===partsCat})[0].items.forEach(function(it){
+      if(subs.indexOf(it[2])<0)subs.push(it[2]);});
+  }
+  $("#partsSubs").innerHTML=subs.length?('<span class="parts-sub-lab">细分类</span>'+["全部"].concat(subs).map(function(x){
+    return '<button type="button" class="chip chip-sm'+(x===partsSub?" on":"")+'" data-psub="'+x+'">'+x+'</button>';
+  }).join("")):'<span class="parts-sub-lab">点上面任一大类，可再按细分类筛选；也可以直接搜型号，如 SFU1605、UCP205、缸径63</span>';
+  var list=partsFiltered();
+  var show=list.slice(0,partsShown);
+  $("#partsCount").innerHTML="<b>"+partsCat+"</b>"+(partsSub!=="全部"?" · "+partsSub:"")+
+    (partsQuery?" · 搜索「"+esc(partsQuery)+"」":"")+" · 共 "+list.length+" 类零件，已显示 "+show.length+" 类 · 每类可选规格加入询价";
+  var tot=$("#partsTotal");if(tot)tot.textContent="七大类共 "+PART_FLAT.length+" 类零件 · "+
+    PART_FLAT.reduce(function(a,p){return a+p.specs.length},0)+" 个可选规格";
+  $("#partsGrid").innerHTML=show.length?show.map(function(p){
+    return '<article class="pcard part-card"><div class="art">'+partArt(p.icon)+'</div>'+
+      '<h3>'+esc(p.name)+'</h3><div class="tags"><span>'+p.cat+'</span><span>'+esc(p.sub)+'</span></div>'+
+      '<div class="meta"><span>'+esc(p.desc)+'</span><span>应用：'+esc(p.app)+'</span></div>'+
+      '<label class="part-spec"><span>选规格（'+p.specs.length+' 种）</span><select data-part-spec="'+p.id+'" aria-label="'+esc(p.name)+'规格">'+
+        p.specs.map(function(sp){return '<option value="'+esc(sp)+'">'+esc(sp)+'</option>'}).join("")+'</select></label>'+
+      '<div class="part-qtyrow"><span>数量</span><span class="num"><button type="button" data-part-qminus="'+p.id+'" aria-label="减少数量">−</button>'+
+      '<input type="number" min="1" max="9999" value="1" data-part-qty="'+p.id+'" aria-label="'+esc(p.name)+'数量">'+
+      '<button type="button" data-part-qplus="'+p.id+'" aria-label="增加数量">＋</button></span></div>'+
+      '<button type="button" class="part-detail-btn" data-part-detail="'+p.id+'" aria-expanded="false">参数详情 / 询价要确认什么 ▾</button>'+
+      '<div class="part-detail" id="pd-'+p.id+'" hidden><table>'+
+      '<tr><th>可选规格</th><td>'+esc(p.specs.join("、"))+'</td></tr>'+
+      '<tr><th>选型要点</th><td>'+esc(p.desc)+'</td></tr>'+
+      '<tr><th>典型应用</th><td>'+esc(p.app)+'</td></tr>'+
+      '<tr><th>询价确认</th><td>'+esc(PART_CONFIRM[p.cat]||"具体型号与数量")+'；有铭牌型号或图纸可直接上传核对</td></tr>'+
+      '</table></div>'+
+      '<div class="price"><b style="font-size:16px">按规格询价</b> <small>选好规格数量整单核价</small></div>'+
+      '<div class="acts"><button class="btn btn-ghost" type="button" data-part-inq="'+p.id+'">咨询选型</button>'+
+      '<button class="btn btn-orange" type="button" data-part-add="'+p.id+'">加入询价</button></div></article>';
+  }).join(""):'<div class="parts-empty"><b>没找到匹配的零件</b><span>换个关键词试试，如「导轨」「UCP205」「缸径63」，或清除筛选看全部 '+PART_FLAT.length+' 类。</span>'+
+    '<button class="btn btn-primary" type="button" id="partsReset">清除筛选 · 看全部零件</button></div>';
+  var more=$("#partsMore");
+  if(more){
+    more.style.display=list.length>partsShown?"":"none";
+    more.textContent="加载更多零件（还剩 "+(list.length-partsShown)+" 类）";
+  }
+}
+function partById(id){return PART_FLAT.filter(function(p){return p.id===id})[0]}
+function partChosen(id){
+  var sel=document.querySelector('[data-part-spec="'+id+'"]');
+  var qtyEl=document.querySelector('[data-part-qty="'+id+'"]');
+  return {spec:sel?sel.value:"",qty:Math.max(1,Math.min(9999,parseInt(qtyEl&&qtyEl.value,10)||1))};
+}
+$("#partsTabs").addEventListener("click",function(e){
+  var b=e.target.closest("[data-pcat]");if(!b)return;
+  partsCat=b.getAttribute("data-pcat");partsSub="全部";partsQuery="";partsShown=24;
+  var si=$("#partsSearch");if(si)si.value="";renderParts();
+});
+$("#partsSubs").addEventListener("click",function(e){
+  var b=e.target.closest("[data-psub]");if(!b)return;
+  partsSub=b.getAttribute("data-psub");partsShown=24;renderParts();
+});
+$("#partsSearch").addEventListener("input",function(){
+  partsQuery=this.value;partsShown=24;renderParts();
+});
+$("#partsSort").addEventListener("change",function(){partsSort=this.value;partsShown=24;renderParts()});
+$("#partsMore").addEventListener("click",function(){partsShown+=24;renderParts()});
+$("#partsGrid").addEventListener("click",function(e){
+  if(e.target.id==="partsReset"){
+    partsCat="全部";partsSub="全部";partsQuery="";partsShown=24;
+    $("#partsSearch").value="";renderParts();return;
+  }
+  var qm=e.target.closest("[data-part-qminus]"),qp=e.target.closest("[data-part-qplus]");
+  if(qm||qp){
+    var id=(qm||qp).getAttribute(qm?"data-part-qminus":"data-part-qplus");
+    var inp=document.querySelector('[data-part-qty="'+id+'"]');
+    inp.value=Math.max(1,Math.min(9999,(parseInt(inp.value,10)||1)+(qp?1:-1)));return;
+  }
+  var db=e.target.closest("[data-part-detail]");
+  if(db){
+    var box=document.getElementById("pd-"+db.getAttribute("data-part-detail"));
+    var open=box.hidden;box.hidden=!open;db.setAttribute("aria-expanded",open?"true":"false");
+    db.textContent=open?"收起参数详情 ▴":"参数详情 / 询价要确认什么 ▾";return;
+  }
+  var ab=e.target.closest("[data-part-add]");
+  if(ab){
+    var p=partById(ab.getAttribute("data-part-add")),ch=partChosen(p.id);
+    var title=p.name+"（"+ch.spec+"）";
+    var exist=basket.filter(function(x){return x.title===title})[0];
+    if(exist){exist.qty+=ch.qty;exist.detail=p.cat+" · "+p.sub+" · 规格 "+ch.spec+" · 数量 "+exist.qty+"（具体型号询价确认）"}
+    else basket.push({title:title,detail:p.cat+" · "+p.sub+" · 规格 "+ch.spec+" · 数量 "+ch.qty+"（具体型号询价确认）",qty:ch.qty,total:null});
+    renderBasket();toast("已加入询价篮："+title+" × "+ch.qty);return;
+  }
+  var ib=e.target.closest("[data-part-inq]");
+  if(ib){
+    var p2=partById(ib.getAttribute("data-part-inq")),ch2=partChosen(p2.id);
+    var note=$("#inqNote");
+    note.value=(note.value?note.value+"\n":"")+"咨询选型【"+p2.name+"】规格 "+ch2.spec+" × "+ch2.qty+
+      "："+(PART_CONFIRM[p2.cat]||"具体型号")+"，请帮我核对选型。";
+    showView("inquiry");toast("已把"+p2.name+"（"+ch2.spec+"）带进询价单");return;
+  }
+});
+window.__gotoParts=function(cat){partsCat=cat;partsSub="全部";partsQuery="";partsShown=24;
+  var si=$("#partsSearch");if(si)si.value="";renderParts();showView("parts")};
 window.__searchParts=function(q){
-  var map=[[/导向轴|直线轴承|导轨|丝杠|模组|单轴/,"直线运动"],[/轴承/,"轴承类"],
-    [/铰链|合页|万向|浮动接头|连杆|气弹簧/,"连结机构"],[/联轴器|同步带|链条|齿轮|齿条|减速机/,"传动类"],
-    [/滚筒|滚轮|倍速链|流利条|惰轮/,"输送传送"],[/定位销|夹钳|磁铁|磁力|挡块|柱塞/,"定位固定"]];
-  for(var i=0;i<map.length;i++)if(map[i][0].test(q)){window.__gotoParts(map[i][1]);toast("已定位到"+map[i][1]+"零件");return true}
-  return false;
+  partsCat="全部";partsSub="全部";partsQuery=q;partsShown=24;
+  var si=$("#partsSearch");if(si)si.value=q;
+  renderParts();
+  if(partsFiltered().length){showView("parts");toast("已在自动化零件里搜「"+q+"」，共 "+partsFiltered().length+" 类");return true}
+  partsQuery="";if(si)si.value="";renderParts();return false;
 };
 $$("[data-foot-parts]").forEach(function(b){b.addEventListener("click",function(){window.__gotoParts(b.getAttribute("data-foot-parts"))})});
+
 
 /* ================= 首页：品类 / 精选 / 产线 / 案例 / 知识 ================= */
 var CATS=[
@@ -4038,7 +4121,8 @@ var CATS=[
  ["输送传送","icon:roller","滚筒 · 皮带 · 倍速链",function(){window.__gotoParts("输送传送")}],
  ["定位固定","icon:pin","定位销 · 夹钳 · 磁铁",function(){window.__gotoParts("定位固定")}],
  ["型材配件","data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEAwUEBAQGBQUGCA0ICAcHCBALDAkNExAUExIQEhIUFx0ZFBYcFhISGiMaHB4fISEhFBkkJyQgJh0gISD/2wBDAQUGBggHCA8ICA8gFRIVICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCAKAAoADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7LooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoppkQdXUfjTgQRkHIoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKhuLq3tU3zyrGPc9aAJqZLLFDGZJZFRB1LHFYF14hdiVsouP8Ano/9B/jWPK01zJvmkaVvVu309KANy68QqMpZRbz/AM9H4X8uprFnubu8fM8zv/sqcD8qpz3ltb5Vn3v/AHF5/Os2bULiZsJ+5TuFOc/jTA0ZZLaBv3zKW/ujk0afqlydYtILUtFG8qhgD94dxWKR82c59a0dDXd4gsgB/wAtM/kDQwPTqKBRSAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKp3WpWlnkSyZcfwLyaALlV7q+tbNc3EyoT0XqT9BXPXOu3cxKwgQJ7csfx7Vlv8AMS7Hdn7zMaANi616aXK2ieSv99uWP4dqymLTNvmkZ2P8THNZ9xfwRcREyP8AXgVnyXk8+VeQhfQcUwNa4vra2OCdzdlXmsu5vri5XZ/q0znavf6mqpUA9KeAMUgGc5pw5NLgelKBQAVq+HEL+I7TH8O5v0NZYFbnhZM+IYj6Ruf0oA9BFFAooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACigkKCSQAO5rKudctYiUhzM4/u/dH40AauQOprPutXtLbKh/Ok/uJz+tc/PqF7e/K8uxP7q8Cq+2NRkkAD3p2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/fkPb2Hqf5VswWywxrFGmFH6/Wk2NFe3tkgjEca4A9etXFTmnrGfSpVjOc4pANVKmVaeiZqdY6ABUx2qdE4pyx5qdI8cEUwsNVasotCpVlEpiERBipkQelKqVOqUAIiDIwKsKtIikVMFoAQLUijNKENSAUAIo4p2KdilAzQAYpQpp6rTselADACTUgUCjGKXFACYpcUuKUDNABijFOxS4oAbilxTsUYoAQCnAcUAU4LxQAmKUA5p2BRQAUUUUAPooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKMUUUAJikxTqKAGFcimGOpqTFAFdovbNRNCO4xVzFJigDOaEc8VE0II+6D9a0ynHaozHx0oAxprGKZCk0ayL6MAR+RrCvfCOl3OXSN7Z/wC9C2B+XSuxMVRtER2pAeZXXgy+iH+h3Uc4H8Mg2N+Y4rDurDUrAE3dlLGo/iA3DH1FexvCSOartB1wKAPF4pkkBKOH7jac1KJOK9MvfD2lXknm3GnxNJjiQDaw/EVz9z4HjwTp99JGeyTjev58GkgOVD5FLK2bSU4PC+tWLvQPEFiRv043SAEl7Vg//jpwf51iz6naput5pDbEffW4UxMv4MBTHYuTPjjOKjtLOXUpDsyluv3pAep9B/jV3TNLk1fbdMT9iblSOsv09veuqSyWKNUhjCIowFHAFAjIhsoreJYokCqvQDtU4gJ61om1Y8kc0ot39KQygsOKlWLB61dWBsfdqRIDnlaYFNY/QVOI/arSwn0xUqwUAQrH6Cp0jPdc1MsBFTrDTAgWM/3anjQ56VMsNTJEKBEKofSpkU46VMI+KesdADFXiplQU4LTwtADQtOC04IaeE4oAZtPpT1WnYx1pwFACUuKULTsUAMxTttLinYoAbtpQMU4CloAbjNLilpwAxQA2inYHpRgelACAZFOoooAKKKBQAoFGKKWgBaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACg0UUAJik2jFOooAYUGaYY81NRigCqYhUTQA59avbaaV5oAz2tjjpmomtPQcVqbaCg7igDK+xj+7SSaba3Mey7tIrhP7siBh+tauxfSk2ClYDLOmW38MCqB2AxUR0uDtGRWyU4pmwelFgMVtKTOQMU3+y1HOK2yg9KNgx0osBgnT8dFBpPsBHVK3tg9KNg9KYGCLJgchf0p32U9x+lbewelHlL/dFAGL9m9jUqwH0xWr5S/3RS+WvZaAM5YPanCLHar4jB7UvlD0FAFMRnoen0pwjwOKteWPSjYB2oAriP2qQJ7VKFHpS7aAIttO20/bRigBuKAOKdinBeKAG4oAp+00bTQA3FOCjFG004dKAE2ijaKWigAAxRRRQAUUUUAFKOlGKKAFooooAKKKMUALRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFGKKKADFJilooAbijFOooAZijb7U8ikxQAzYKAuKfijFADCoNG0U/FJigBu0UYFOxRigBKKXFGKAEoxmlxS0ANAxRinZooAbijFOooAbil5paKAG4oxTqKAG4oxTqKAG4oxTqKAExRilooAKKKKACiiloASilxRigBAKWiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAQ0YpaKAExQKWigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z","角件 · 螺帽 · 脚轮",function(){showView("accessories")}],
- ["连结机构","icon:hinge","铰链 · 万向节 · 浮动接头",function(){window.__gotoParts("连结机构")}]
+ ["连结机构","icon:hinge","铰链 · 万向节 · 浮动接头",function(){window.__gotoParts("连结机构")}],
+ ["气动元件","icon:cylinder","气缸 · 电磁阀 · 气源处理",function(){window.__gotoParts("气动元件")}]
 ];
 $("#catGrid").innerHTML=CATS.map(function(c,i){
   var art=c[1].indexOf("icon:")===0?'<span class="cat-art">'+partArt(c[1].slice(5))+'</span>':'<img src="'+c[1]+'" alt="'+c[0]+'" loading="lazy">';
@@ -4068,7 +4152,7 @@ function featProfileCard(p){
 }
 function featPartCard(cat,it){
   return '<article class="feat-card"><div class="art">'+partArt(it[1])+'</div>'+
-   '<h3>'+it[0]+'</h3><div class="meta">'+cat+' · '+it[2]+'<br>'+it[4]+'</div>'+
+   '<h3>'+it[0]+'</h3><div class="meta">'+cat+' · '+it[2]+' · '+it[3].slice(0,3).join(" / ")+' 等'+it[3].length+'种规格<br>'+it[5]+'</div>'+
    '<div class="price"><b style="font-size:15px">按规格询价</b></div>'+
    '<div class="acts"><button class="btn btn-ghost" type="button" data-feat-parts="'+cat+'">看同类</button>'+
    '<button class="btn btn-orange" type="button" data-feat-partadd="'+cat+'|'+it[0]+'">加入询价</button></div></article>';
@@ -4098,7 +4182,7 @@ function renderFeat(){
     var parts=b.getAttribute("data-feat-partadd").split("|");
     var grp=PARTS.filter(function(g){return g.cat===parts[0]})[0];
     var it=grp.items.filter(function(x){return x[0]===parts[1]})[0];
-    basket.push({title:it[0],detail:parts[0]+" · "+it[2]+" · 数量 1（具体型号询价确认）",qty:1,total:null});
+    basket.push({title:it[0],detail:parts[0]+" · "+it[2]+" · 规格待选（"+it[3].join("/")+"）· 数量 1",qty:1,total:null});
     renderBasket();toast("已加入询价篮："+it[0]);
   })});
   $$("#featGrid [data-feat-acc]").forEach(function(b){b.addEventListener("click",function(){
@@ -5540,25 +5624,30 @@ function extrude(faces,center,axisVec,uVec,vVec,len,p,base,detail,extra){
 }
 
 /* ---------- 渲染器 ---------- */
-function makeCam(yaw,pitch){return {yaw:yaw,pitch:pitch,zoom:1,explode:0}}
+function makeCam(yaw,pitch){return {yaw:yaw,pitch:pitch,zoom:1,explode:0,panX:0,panY:0}}
 function projector(cam,W,D,H,w,h,pad){
   var cx=W/2,cy=H/2,cz=D/2;
   var cyaw=Math.cos(cam.yaw),syaw=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  /* 真透视：焦距约 3.2 倍模型尺寸，近大远小但不夸张变形（CAD 常用视角） */
+  var focal=Math.max(W,D,H)*3.2+420;
   function proj(x,y,z){
     var dx=x-cx,dy=y-cy,dz=z-cz;
     var x1=dx*cyaw-dz*syaw,z1=dx*syaw+dz*cyaw;
-    var y2=dy*cp-z1*sp,z2=dy*sp+z1*cp;
-    return [x1,-y2,z2];
+    /* pitch 为相机仰角：正值从上方俯视（旧版符号反了，等于钻到地面下看） */
+    var y2=dy*cp+z1*sp,z2=-dy*sp+z1*cp;
+    var f=focal/Math.max(120,focal+z2);
+    return [x1*f,-y2*f,z2];
   }
   var m=pad||90,minX=1e18,maxX=-1e18,minY=1e18,maxY=-1e18;
   [ -m,W+m].forEach(function(x){[0,H+m*0.6].forEach(function(y){[-m,D+m].forEach(function(z){
     var c=proj(x,y,z);minX=Math.min(minX,c[0]);maxX=Math.max(maxX,c[0]);minY=Math.min(minY,c[1]);maxY=Math.max(maxY,c[1]);
   })})});
   var scale=Math.min(w/Math.max(1,maxX-minX),h/Math.max(1,maxY-minY))*cam.zoom;
-  var ox=w/2-(minX+maxX)/2*scale,oy=h/2-(minY+maxY)/2*scale;
+  var ox=w/2-(minX+maxX)/2*scale+(cam.panX||0),oy=h/2-(minY+maxY)/2*scale+(cam.panY||0);
   return {
     P:function(x,y,z){var qq=proj(x,y,z);return [ox+qq[0]*scale,oy+qq[1]*scale,qq[2]]},
-    scale:scale,cyaw:cyaw,syaw:syaw,cp:cp,sp:sp
+    scale:scale,cyaw:cyaw,syaw:syaw,cp:cp,sp:sp,
+    toCam:[-cp*syaw,sp,-cp*cyaw]
   };
 }
 var LIGHT=vnorm([-0.45,0.85,-0.55]);
@@ -5569,17 +5658,25 @@ function drawFaces(ctx,faces,pr,selectedId){
     return {f:f,pts:pts,depth:depth};
   });
   items.sort(function(a,b){return b.depth-a.depth});
+  var dMin=items.length?items[items.length-1].depth:0,dMax=items.length?items[0].depth:1;
+  var toCam=pr.toCam||[0.4,0.6,-0.7];
+  var half=vnorm(vadd(LIGHT,toCam));
   items.forEach(function(it){
     var f=it.f,pts=it.pts;
     var n=vcross(vsub(f.pts[1],f.pts[0]),vsub(f.pts[2],f.pts[0]));
-    var nl=Math.hypot(n[0],n[1],n[2]);
-    var diff=nl>0?Math.abs(vdot(n,LIGHT)/nl):0.6;
-    var k=0.52+0.62*diff;
-    if(f.edge==="groove")k*=0.42;else if(f.edge==="lip")k*=0.66;
-    if(f.kind==="cap")k*=0.94;
+    var nl=Math.hypot(n[0],n[1],n[2])||1;n=[n[0]/nl,n[1]/nl,n[2]/nl];
+    if(vdot(n,toCam)<0)n=[-n[0],-n[1],-n[2]]; /* 法线朝向相机再算光照 */
+    var diff=Math.max(0,vdot(n,LIGHT));
+    var fill=Math.max(0,vdot(n,[-LIGHT[0],0.25,-LIGHT[2]]))*0.16; /* 环境补光 */
+    var spec=Math.pow(Math.max(0,vdot(n,half)),26)*(f.kind==="panel"?0.10:0.34); /* 金属高光 */
+    var k=0.50+0.58*diff+fill;
+    if(f.edge==="groove")k*=0.40;else if(f.edge==="lip")k*=0.64;
+    if(f.kind==="cap")k*=0.96;
     var base=f.base;
     if(selectedId&&f.selId===selectedId)base=lerpC(base,[255,122,26],0.45);
-    var r=clamp(Math.round(base[0]*k),0,255),g=clamp(Math.round(base[1]*k),0,255),b=clamp(Math.round(base[2]*k),0,255);
+    var fog=dMax>dMin?clamp((it.depth-dMin)/(dMax-dMin),0,1)*0.13:0; /* 远处略淡，拉开层次 */
+    var r=clamp(Math.round(base[0]*k+255*spec),0,255),g=clamp(Math.round(base[1]*k+255*spec),0,255),b=clamp(Math.round(base[2]*k+255*spec),0,255);
+    r=Math.round(r+(233-r)*fog);g=Math.round(g+(240-g)*fog);b=Math.round(b+(247-b)*fog);
     ctx.beginPath();
     pts.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1])});
     ctx.closePath();
@@ -5590,7 +5687,7 @@ function drawFaces(ctx,faces,pr,selectedId){
     if(selectedId&&f.selId===selectedId){
       ctx.strokeStyle="#ff6a00";ctx.lineWidth=1.6;ctx.stroke();
     }else if(f.edge!=="groove"&&f.edge!=="lip"){
-      ctx.strokeStyle="rgba(52,74,96,.38)";ctx.lineWidth=0.7;ctx.stroke();
+      ctx.strokeStyle="rgba(52,74,96,.30)";ctx.lineWidth=0.6;ctx.stroke();
     }
     /* 端面：内腔 + 加强筋 + 中心孔 */
     if(f.kind==="cap"&&f.cap){
@@ -5620,19 +5717,46 @@ function drawFaces(ctx,faces,pr,selectedId){
     }
   });
 }
-function drawGround(ctx,pr,W,D){
-  var step=Math.max(200,Math.round(Math.max(W,D)/6/100)*100),ext=step;
-  ctx.strokeStyle="rgba(110,145,180,.30)";ctx.lineWidth=1;ctx.beginPath();
-  for(var gx=-ext;gx<=W+ext;gx+=step){var a=pr.P(gx,0,-ext),b=pr.P(gx,0,D+ext);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
-  for(var gz=-ext;gz<=D+ext;gz+=step){var a2=pr.P(-ext,0,gz),b2=pr.P(W+ext,0,gz);ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1])}
-  ctx.stroke();
-  /* 软阴影 */
-  var c=pr.P(W/2,0,D/2);
-  var rx=Math.max(W,D)*0.62*pr.scale,ry=rx*0.20;
-  var grad=ctx.createRadialGradient(c[0],c[1],10,c[0],c[1],rx);
-  grad.addColorStop(0,"rgba(20,45,70,.20)");grad.addColorStop(1,"rgba(20,45,70,0)");
-  ctx.save();ctx.translate(c[0],c[1]);ctx.scale(1,ry/Math.max(1,rx));ctx.translate(-c[0],-c[1]);
-  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(c[0],c[1],rx,0,Math.PI*2);ctx.fill();ctx.restore();
+function drawGround(ctx,pr,W,D,H){
+  var step=Math.max(200,Math.round(Math.max(W,D)/6/100)*100),ext=step*2.2;
+  /* 实体地面：远处融入背景，近处略深，模型像站在台面上 */
+  var corners=[pr.P(-ext,0,-ext),pr.P(W+ext,0,-ext),pr.P(W+ext,0,D+ext),pr.P(-ext,0,D+ext)];
+  var ys=corners.map(function(c){return c[1]});
+  var gg=ctx.createLinearGradient(0,Math.min.apply(null,ys),0,Math.max.apply(null,ys));
+  gg.addColorStop(0,"rgba(226,235,244,.55)");gg.addColorStop(1,"rgba(203,218,232,.95)");
+  ctx.beginPath();corners.forEach(function(c,i){if(i===0)ctx.moveTo(c[0],c[1]);else ctx.lineTo(c[0],c[1])});
+  ctx.closePath();ctx.fillStyle=gg;ctx.fill();
+  /* 主次网格：细格 1/2 步距淡、主格稍深，原点轴线着色 */
+  var minor=step/2;
+  ctx.lineWidth=1;
+  for(var pass=0;pass<2;pass++){
+    ctx.strokeStyle=pass?"rgba(96,132,168,.34)":"rgba(120,155,190,.16)";
+    ctx.beginPath();
+    for(var gx=-ext;gx<=W+ext+1;gx+=minor){
+      if(pass&&Math.round(gx/minor)%2!==0)continue;
+      var a=pr.P(gx,0,-ext),b=pr.P(gx,0,D+ext);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+    }
+    for(var gz=-ext;gz<=D+ext+1;gz+=minor){
+      if(pass&&Math.round(gz/minor)%2!==0)continue;
+      var a2=pr.P(-ext,0,gz),b2=pr.P(W+ext,0,gz);ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1]);
+    }
+    ctx.stroke();
+  }
+  /* 投影阴影：按光照方向把占地轮廓投到地面，多层柔边 + 接触暗部 */
+  var hh=H||Math.max(W,D)*0.7;
+  var shX=-LIGHT[0]/LIGHT[1]*hh*0.55,shZ=-LIGHT[2]/LIGHT[1]*hh*0.55;
+  function shadowPoly(expand,alpha,blur){
+    var pts=[[0+shX-expand,0+shZ-expand],[W+shX+expand,0+shZ-expand],
+             [W+shX+expand,D+shZ+expand],[0+shX-expand,D+shZ+expand]];
+    ctx.save();
+    if(blur&&"filter" in ctx)ctx.filter="blur("+blur+"px)";
+    ctx.beginPath();
+    pts.forEach(function(p,i){var q=pr.P(p[0],0,p[1]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1])});
+    ctx.closePath();ctx.fillStyle="rgba(24,48,74,"+alpha+")";ctx.fill();ctx.restore();
+  }
+  shadowPoly(step*0.55,0.10,16);
+  shadowPoly(step*0.22,0.13,8);
+  shadowPoly(0,0.15,3);
 }
 function dimLine(ctx,pr,p1,p2,text,off){
   var a=pr.P(p1[0],p1[1],p1[2]),b=pr.P(p2[0],p2[1],p2[2]);
@@ -5665,7 +5789,7 @@ function extLine(ctx,pr,p1,p2){
 var SURF_COLOR={"阳极氧化·银白":[196,208,220],"喷砂氧化":[178,190,203],"黑色氧化":[52,58,66],
   "电泳涂装":[205,216,228],"氟碳喷涂":[120,140,160]};
 var bldOpt={detail:true,acc:true,dims:true,sim:false,brace:false,door:false,xray:true};
-var bldCam=makeCam(-0.65,0.5),bldSel=null,bldBars=[],bldState=null,bldSpinOn=false;
+var bldCam=makeCam(-0.68,0.52),bldSel=null,bldBars=[],bldState=null,bldSpinOn=false;
 
 function readBldState(){
   var pid=q("#bldProfile").value,p=profileById(pid);
@@ -5895,62 +6019,111 @@ function setupBuilder3D(){
       toast("框架模型 STL 已下载（单位 mm，可导入三维软件装配校核）");
     }
     if(e.target.id==="bldPdf")builderPDF();
-    if(e.target.id==="bldResetView"){bldCam=makeCam(-0.65,0.5);bldCam.explode=+q("#bldExplode").value/100;drawBuilder()}
+    if(e.target.id==="bldResetView"){animateCamTo({yaw:-0.68,pitch:0.52,zoom:1,panX:0,panY:0})}
   });
   /* 指针：旋转 / 缩放 / 点选杆件 */
-  var pointers={},lastPinch=0,downPos=null,moved=0;
+  var pointers={},lastPinch=0,downPos=null,moved=0,velYaw=0,velPitch=0,inertiaRaf=0,zoomAnim=0,panning=false;
+  function animateCamTo(target,dur){
+    var from={yaw:bldCam.yaw,pitch:bldCam.pitch,zoom:bldCam.zoom,panX:bldCam.panX||0,panY:bldCam.panY||0};
+    /* yaw 走最短弧 */
+    var dyaw=target.yaw-from.yaw;
+    while(dyaw>Math.PI)dyaw-=Math.PI*2;while(dyaw<-Math.PI)dyaw+=Math.PI*2;
+    var t0=performance.now();dur=dur||480;
+    cancelAnimationFrame(inertiaRaf);
+    (function stepFn(now){
+      var t=clamp((now-t0)/dur,0,1),e2=1-Math.pow(1-t,3);
+      bldCam.yaw=from.yaw+dyaw*e2;
+      bldCam.pitch=from.pitch+(target.pitch-from.pitch)*e2;
+      bldCam.zoom=from.zoom+(target.zoom-from.zoom)*e2;
+      bldCam.panX=from.panX+((target.panX||0)-from.panX)*e2;
+      bldCam.panY=from.panY+((target.panY||0)-from.panY)*e2;
+      drawBuilder();
+      if(t<1)inertiaRaf=requestAnimationFrame(stepFn);
+    })(t0);
+  }
+  window.__bldAnimateCam=animateCamTo;
+  function smoothZoom(factor,cx,cy){
+    var rect=bldCanvas.getBoundingClientRect();
+    var px=(cx==null?rect.width/2:cx-rect.left)-rect.width/2;
+    var py=(cy==null?rect.height/2:cy-rect.top)-rect.height/2;
+    var target=clamp(bldCam.zoom*factor,0.35,3.2);
+    var ratio=target/bldCam.zoom;
+    bldCam.panX=(bldCam.panX||0)-px*(ratio-1);
+    bldCam.panY=(bldCam.panY||0)-py*(ratio-1);
+    var from=bldCam.zoom,t0=performance.now();
+    cancelAnimationFrame(zoomAnim);
+    (function stepFn(now){
+      var t=clamp((now-t0)/160,0,1),e2=1-Math.pow(1-t,2);
+      bldCam.zoom=from+(target-from)*e2;drawBuilder();
+      if(t<1)zoomAnim=requestAnimationFrame(stepFn);
+    })(t0);
+  }
+  bldCanvas.addEventListener("contextmenu",function(e){e.preventDefault()});
+  bldCanvas.addEventListener("dblclick",function(){animateCamTo({yaw:-0.68,pitch:0.52,zoom:1,panX:0,panY:0})});
   bldCanvas.addEventListener("pointerdown",function(e){
     bldCanvas.setPointerCapture(e.pointerId);
     pointers[e.pointerId]={x:e.clientX,y:e.clientY};
-    downPos={x:e.clientX,y:e.clientY};moved=0;
+    downPos={x:e.clientX,y:e.clientY};moved=0;velYaw=0;velPitch=0;
+    panning=(e.button===2||e.shiftKey);
+    cancelAnimationFrame(inertiaRaf);
   });
   bldCanvas.addEventListener("pointermove",function(e){
     if(!pointers[e.pointerId])return;
     var prev=pointers[e.pointerId];
     pointers[e.pointerId]={x:e.clientX,y:e.clientY};
     var ids=Object.keys(pointers);
+    var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
     if(ids.length===2){
       var p1=pointers[ids[0]],p2=pointers[ids[1]];
       var d=Math.hypot(p1.x-p2.x,p1.y-p2.y);
-      if(lastPinch>0)bldCam.zoom=clamp(bldCam.zoom*d/lastPinch,0.4,3);
+      if(lastPinch>0)bldCam.zoom=clamp(bldCam.zoom*d/lastPinch,0.35,3.2);
       lastPinch=d;moved=99;
+    }else if(panning){
+      moved+=Math.abs(dx)+Math.abs(dy);
+      bldCam.panX=(bldCam.panX||0)+dx;bldCam.panY=(bldCam.panY||0)+dy;
     }else{
-      moved+=Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y);
-      bldCam.yaw+=(e.clientX-prev.x)*0.008;
-      bldCam.pitch=clamp(bldCam.pitch+(e.clientY-prev.y)*0.006,-0.2,1.5);
+      moved+=Math.abs(dx)+Math.abs(dy);
+      velYaw=dx*0.0072;velPitch=dy*0.0056;
+      bldCam.yaw+=velYaw;
+      bldCam.pitch=clamp(bldCam.pitch+velPitch,0.05,1.45);
     }
     drawBuilder();
   });
   function endPointer(e){
-    var wasClick=downPos&&moved<6&&Object.keys(pointers).length===1;
+    var wasClick=downPos&&moved<6&&Object.keys(pointers).length===1&&!panning;
     delete pointers[e.pointerId];lastPinch=0;
     if(wasClick)pickBar(e);
-    downPos=null;
+    else if(!panning&&(Math.abs(velYaw)>0.0016||Math.abs(velPitch)>0.0016)){
+      (function glide(){
+        velYaw*=0.93;velPitch*=0.93;
+        bldCam.yaw+=velYaw;bldCam.pitch=clamp(bldCam.pitch+velPitch,0.05,1.45);
+        drawBuilder();
+        if(Math.abs(velYaw)>0.0004||Math.abs(velPitch)>0.0004)inertiaRaf=requestAnimationFrame(glide);
+      })();
+    }
+    panning=false;downPos=null;
   }
   bldCanvas.addEventListener("pointerup",endPointer);
-  bldCanvas.addEventListener("pointercancel",function(e){delete pointers[e.pointerId];lastPinch=0;downPos=null});
+  bldCanvas.addEventListener("pointercancel",function(e){delete pointers[e.pointerId];lastPinch=0;downPos=null;panning=false});
   bldCanvas.addEventListener("wheel",function(e){
     e.preventDefault();
-    bldCam.zoom=clamp(bldCam.zoom*(e.deltaY<0?1.1:0.9),0.4,3);
-    drawBuilder();
+    smoothZoom(Math.exp(-e.deltaY*0.0016),e.clientX,e.clientY);
   },{passive:false});
   /* 同步旧控件 */
   q("#bldViews").addEventListener("click",function(e){
     var b=e.target.closest("[data-view3d]");if(!b)return;
     var v=b.getAttribute("data-view3d");
-    if(v==="iso"){bldCam.yaw=-0.65;bldCam.pitch=0.5}
-    if(v==="front"){bldCam.yaw=0;bldCam.pitch=0.1}
-    if(v==="side"){bldCam.yaw=Math.PI/2;bldCam.pitch=0.1}
-    if(v==="top"){bldCam.yaw=-0.65;bldCam.pitch=1.45}
-    bldCam.zoom=1;setTimeout(drawBuilder,0);
+    var preset={iso:{yaw:-0.68,pitch:0.52},front:{yaw:0,pitch:0.12},
+      side:{yaw:Math.PI/2,pitch:0.12},top:{yaw:-0.68,pitch:1.42}}[v];
+    if(preset)animateCamTo({yaw:preset.yaw,pitch:preset.pitch,zoom:1,panX:0,panY:0});
   });
-  q("#bldZoomIn").addEventListener("click",function(){bldCam.zoom=clamp(bldCam.zoom*1.2,0.4,3);drawBuilder()});
-  q("#bldZoomOut").addEventListener("click",function(){bldCam.zoom=clamp(bldCam.zoom/1.2,0.4,3);drawBuilder()});
+  q("#bldZoomIn").addEventListener("click",function(){smoothZoom(1.25)});
+  q("#bldZoomOut").addEventListener("click",function(){smoothZoom(0.8)});
   q("#bldExplode").addEventListener("input",function(){bldCam.explode=+this.value/100;drawBuilder()});
   q("#bldSpin").addEventListener("click",function(){
     bldSpinOn=!bldSpinOn;
     if(bldSpinOn){
-      var step=function(){if(!bldSpinOn)return;bldCam.yaw+=0.012;drawBuilder();requestAnimationFrame(step)};
+      var step=function(){if(!bldSpinOn)return;bldCam.yaw+=0.007;drawBuilder();requestAnimationFrame(step)};
       requestAnimationFrame(step);
     }
   });
@@ -6008,21 +6181,24 @@ function drawBuilder(){
   if(!bldCanvas)return;
   var wrap=bldCanvas.parentElement,w=wrap.clientWidth,h=wrap.clientHeight;
   if(!w||!h)return;
-  var dpr=window.devicePixelRatio||1;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
   if(bldCanvas.width!==Math.round(w*dpr)||bldCanvas.height!==Math.round(h*dpr)){
     bldCanvas.width=Math.round(w*dpr);bldCanvas.height=Math.round(h*dpr);
   }
   var ctx=bldCtx;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   var bg=ctx.createLinearGradient(0,0,0,h);
-  bg.addColorStop(0,"#f7fafd");bg.addColorStop(0.62,"#e9f0f7");bg.addColorStop(1,"#dbe6f0");
+  bg.addColorStop(0,"#fbfcfe");bg.addColorStop(0.55,"#edf3f9");bg.addColorStop(1,"#d7e3ef");
   ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  var vg=ctx.createRadialGradient(w/2,h*0.42,Math.min(w,h)*0.35,w/2,h*0.55,Math.max(w,h)*0.85);
+  vg.addColorStop(0,"rgba(255,255,255,0)");vg.addColorStop(1,"rgba(70,100,135,.14)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
   bldState=readBldState();
   var st=bldState;
   var model=buildFrame(st,bldCam.explode*0.42);
   bldBars=model.bars;
   var pr=projector(bldCam,st.W,st.D,st.H,w,h,110);
-  drawGround(ctx,pr,st.W,st.D);
+  drawGround(ctx,pr,st.W,st.D,st.H);
   drawFaces(ctx,model.faces,pr,bldSel);
   /* 爆炸引线 */
   if(bldCam.explode>0.05){
@@ -6080,7 +6256,7 @@ function drawBuilder(){
   [["X",[1,0,0],"#d92d20"],["Y",[0,1,0],"#0a8a4a"],["Z",[0,0,1],"#0068d8"]].forEach(function(ax){
     var v=ax[1];
     var x1=v[0]*bldCam.cyaw-v[2]*bldCam.syaw,z1=v[0]*bldCam.syaw+v[2]*bldCam.cyaw;
-    var y2=v[1]*bldCam.cp-z1*bldCam.sp;
+    var y2=v[1]*bldCam.cp+z1*bldCam.sp;
     ctx.strokeStyle=ax[2];ctx.fillStyle=ax[2];ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+x1*26,gy-y2*26);ctx.stroke();
     ctx.font="800 11px sans-serif";ctx.textAlign="center";
@@ -6363,7 +6539,7 @@ function downloadCfgSTL(){
   toast("型材模型 STL 已下载（"+v.len+"mm 长，单位 mm）");
 }
 /* 配置器 3D 小预览 */
-var cfgCam=makeCam(-0.7,0.42),cfgSpin=true;
+var cfgCam=makeCam(-0.68,0.5),cfgSpin=true;
 function setupCfgCanvas(){
   var canvas=q("#cfgCanvas");if(!canvas)return;
   var pointers={},lastPinch=0;
@@ -6383,7 +6559,7 @@ function setupCfgCanvas(){
       lastPinch=d;
     }else{
       cfgCam.yaw+=(e.clientX-prev.x)*0.01;
-      cfgCam.pitch=clamp(cfgCam.pitch+(e.clientY-prev.y)*0.008,-0.2,1.4);
+      cfgCam.pitch=clamp(cfgCam.pitch+(e.clientY-prev.y)*0.006,0.05,1.45);
     }
     drawCfg3D();
   });
@@ -6409,7 +6585,7 @@ function drawCfg3D(){
   var canvas=q("#cfgCanvas");if(!canvas)return;
   var w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
-  var dpr=window.devicePixelRatio||1;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   }
@@ -6425,7 +6601,7 @@ function drawCfg3D(){
   var base=SURF_COLOR[cfg.surf]||[196,208,220];
   extrude(faces,[visLen/2,p.h/2+30,p.w/2],[1,0,0],[0,0,1],[0,1,0],visLen,p,base,true,{});
   var pr=projector(cfgCam,visLen,p.w,p.h+60,w,h,54);
-  drawGround(ctx,pr,visLen,p.w);
+  drawGround(ctx,pr,visLen,p.w,p.h+30);
   drawFaces(ctx,faces,pr,null);
   ctx.font="800 13px 'Microsoft YaHei',sans-serif";ctx.textAlign="left";
   ctx.fillStyle="#00548f";
@@ -7097,7 +7273,7 @@ var F={mode:"tpl",parts:[],sel:null,seq:1,started:false,
   step:50,addAxis:"x",spin:false,undo:[],redo:[],
   dragMode:"move",plane:"xz",planeManual:false,snap:true,guides:[],dragging:false,dragFreezeBB:null,
   opt:{detail:true,acc:true,dims:true,sim:false,xray:true},
-  cam:{yaw:-0.65,pitch:0.5,zoom:1,explode:0}};
+  cam:{yaw:-0.68,pitch:0.52,zoom:1,explode:0,panX:0,panY:0}};
 var TYPE_NAME={bar:"杆件",brace:"斜撑",board:"层板/围板",door:"门扇",caster:"脚轮",
   corner:"角码",cornerhd:"强力角码",inner:"内置连接件",joint:"可调角度连接件",hinge:"合页铰链",
   handle:"拉手",lock:"柜门锁",magnet:"磁力扣",slide:"抽屉滑轨",plate:"连接板",clip:"面板固定夹",
@@ -7656,11 +7832,13 @@ function projector(bb,w,h){
   var cx=bb.c[0],cy=Math.max(bb.c[1],bb.H/2),cz=bb.c[2];
   var cyaw=Math.cos(F.cam.yaw),syaw=Math.sin(F.cam.yaw),
       cp=Math.cos(F.cam.pitch),sp=Math.sin(F.cam.pitch);
+  var focal=Math.max(bb.W,bb.D,bb.H)*3.2+420;
   function proj(x,y,z){
     var dx=x-cx,dy=y-cy,dz=z-cz;
     var x1=dx*cyaw-dz*syaw,z1=dx*syaw+dz*cyaw;
-    var y2=dy*cp-z1*sp,z2=dy*sp+z1*cp;
-    return [x1,-y2,z2];
+    var y2=dy*cp+z1*sp,z2=-dy*sp+z1*cp;
+    var f=focal/Math.max(120,focal+z2);
+    return [x1*f,-y2*f,z2];
   }
   var m=120,minX=1e18,maxX=-1e18,minY=1e18,maxY=-1e18;
   [bb.min[0]-m,bb.max[0]+m].forEach(function(x){
@@ -7673,41 +7851,67 @@ function projector(bb,w,h){
     });
   });
   var scale=Math.min(w/Math.max(1,maxX-minX),h/Math.max(1,maxY-minY))*F.cam.zoom;
-  var ox=w/2-(minX+maxX)/2*scale,oy=h/2-(minY+maxY)/2*scale;
+  var ox=w/2-(minX+maxX)/2*scale+(F.cam.panX||0),oy=h/2-(minY+maxY)/2*scale+(F.cam.panY||0);
   return {P:function(x,y,z){var qq=proj(x,y,z);return [ox+qq[0]*scale,oy+qq[1]*scale,qq[2]]},
-    scale:scale,cyaw:cyaw,syaw:syaw,cp:cp,sp:sp};
+    scale:scale,cyaw:cyaw,syaw:syaw,cp:cp,sp:sp,toCam:[-cp*syaw,sp,-cp*cyaw]};
 }
 var LIGHT=vnorm([-0.45,0.85,-0.55]);
 function drawFree(){
   var canvas=q("#bldCanvas2");if(!canvas)return;
   var wrap=canvas.parentElement,w=wrap.clientWidth,h=wrap.clientHeight;
   if(!w||!h)return;
-  var dpr=window.devicePixelRatio||1;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   }
   var ctx=canvas.getContext("2d");
   ctx.setTransform(dpr,0,0,dpr,0,0);
   var bg=ctx.createLinearGradient(0,0,0,h);
-  bg.addColorStop(0,"#f7fafd");bg.addColorStop(0.62,"#e9f0f7");bg.addColorStop(1,"#dbe6f0");
+  bg.addColorStop(0,"#fbfcfe");bg.addColorStop(0.55,"#edf3f9");bg.addColorStop(1,"#d7e3ef");
   ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  var vg=ctx.createRadialGradient(w/2,h*0.42,Math.min(w,h)*0.35,w/2,h*0.55,Math.max(w,h)*0.85);
+  vg.addColorStop(0,"rgba(255,255,255,0)");vg.addColorStop(1,"rgba(70,100,135,.14)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
   var v=calcFreeCache||calcFree();calcFreeCache=v;
   var model=buildFaces(F.cam.explode*0.42);
   var bb=(F.dragging&&F.dragFreezeBB)?F.dragFreezeBB:model.bb;
   var pr=projector(bb,w,h);
-  /* 地面网格 + 阴影 */
+  /* 地面：实体台面 + 主次网格 + 按光向投影阴影 */
   var step=Math.max(200,Math.round(Math.max(bb.W,bb.D)/6/100)*100);
-  var gx0=Math.floor((bb.min[0]-step)/step)*step,gx1=bb.max[0]+step;
-  var gz0=Math.floor((bb.min[2]-step)/step)*step,gz1=bb.max[2]+step;
-  ctx.strokeStyle="rgba(110,145,180,.30)";ctx.lineWidth=1;ctx.beginPath();
-  for(var gx=gx0;gx<=gx1;gx+=step){var a=pr.P(gx,0,gz0),b=pr.P(gx,0,gz1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
-  for(var gz=gz0;gz<=gz1;gz+=step){var a2=pr.P(gx0,0,gz),b2=pr.P(gx1,0,gz);ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1])}
-  ctx.stroke();
-  var sc=pr.P(bb.c[0],0,bb.c[2]),rx=Math.max(bb.W,bb.D)*0.62*pr.scale;
-  var grad=ctx.createRadialGradient(sc[0],sc[1],10,sc[0],sc[1],Math.max(rx,10));
-  grad.addColorStop(0,"rgba(20,45,70,.20)");grad.addColorStop(1,"rgba(20,45,70,0)");
-  ctx.save();ctx.translate(sc[0],sc[1]);ctx.scale(1,0.2);ctx.translate(-sc[0],-sc[1]);
-  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(sc[0],sc[1],Math.max(rx,10),0,Math.PI*2);ctx.fill();ctx.restore();
+  var gx0=Math.floor((bb.min[0]-step*2.2)/step)*step,gx1=bb.max[0]+step*2.2;
+  var gz0=Math.floor((bb.min[2]-step*2.2)/step)*step,gz1=bb.max[2]+step*2.2;
+  var corners=[pr.P(gx0,0,gz0),pr.P(gx1,0,gz0),pr.P(gx1,0,gz1),pr.P(gx0,0,gz1)];
+  var ys=corners.map(function(c){return c[1]});
+  var gg=ctx.createLinearGradient(0,Math.min.apply(null,ys),0,Math.max.apply(null,ys));
+  gg.addColorStop(0,"rgba(226,235,244,.55)");gg.addColorStop(1,"rgba(203,218,232,.95)");
+  ctx.beginPath();corners.forEach(function(c,i){if(i===0)ctx.moveTo(c[0],c[1]);else ctx.lineTo(c[0],c[1])});
+  ctx.closePath();ctx.fillStyle=gg;ctx.fill();
+  var minor=step/2;ctx.lineWidth=1;
+  for(var pass=0;pass<2;pass++){
+    ctx.strokeStyle=pass?"rgba(96,132,168,.34)":"rgba(120,155,190,.16)";
+    ctx.beginPath();
+    for(var gx=gx0;gx<=gx1+1;gx+=minor){
+      if(pass&&Math.round(gx/minor)%2!==0)continue;
+      var a=pr.P(gx,0,gz0),b=pr.P(gx,0,gz1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+    }
+    for(var gz=gz0;gz<=gz1+1;gz+=minor){
+      if(pass&&Math.round(gz/minor)%2!==0)continue;
+      var a2=pr.P(gx0,0,gz),b2=pr.P(gx1,0,gz);ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1]);
+    }
+    ctx.stroke();
+  }
+  if(F.parts.length){
+    var shX=-LIGHT[0]/LIGHT[1]*Math.max(bb.H,200)*0.55,shZ=-LIGHT[2]/LIGHT[1]*Math.max(bb.H,200)*0.55;
+    [[step*0.55,0.10,16],[step*0.22,0.13,8],[0,0.15,3]].forEach(function(cfg){
+      var ex2=cfg[0];
+      var pts=[[bb.min[0]+shX-ex2,bb.min[2]+shZ-ex2],[bb.max[0]+shX+ex2,bb.min[2]+shZ-ex2],
+               [bb.max[0]+shX+ex2,bb.max[2]+shZ+ex2],[bb.min[0]+shX-ex2,bb.max[2]+shZ+ex2]];
+      ctx.save();if("filter" in ctx)ctx.filter="blur("+cfg[2]+"px)";
+      ctx.beginPath();
+      pts.forEach(function(p,i){var qq=pr.P(p[0],0,p[1]);if(i===0)ctx.moveTo(qq[0],qq[1]);else ctx.lineTo(qq[0],qq[1])});
+      ctx.closePath();ctx.fillStyle="rgba(24,48,74,"+cfg[1]+")";ctx.fill();ctx.restore();
+    });
+  }
   /* 面片 */
   var items=model.faces.map(function(f){
     var pts=f.pts.map(function(p){return pr.P(p[0],p[1],p[2])});
@@ -7715,27 +7919,35 @@ function drawFree(){
     return {f:f,pts:pts,depth:depth};
   });
   items.sort(function(x,y){return y.depth-x.depth});
+  var dMin=items.length?items[items.length-1].depth:0,dMax=items.length?items[0].depth:1;
+  var toCam=pr.toCam||[0.4,0.6,-0.7];
+  var half=vnorm([LIGHT[0]+toCam[0],LIGHT[1]+toCam[1],LIGHT[2]+toCam[2]]);
   items.forEach(function(it){
     var f=it.f,pts=it.pts;
     var n=vcross(vsub(f.pts[1],f.pts[0]),vsub(f.pts[2],f.pts[0]));
-    var nl=Math.hypot(n[0],n[1],n[2]);
-    var diff=nl>0?Math.abs(vdot(n,LIGHT)/nl):0.6;
-    var k=0.52+0.62*diff;
-    if(f.edge==="groove")k*=0.42;else if(f.edge==="lip")k*=0.66;
-    if(f.kind==="cap")k*=0.94;
+    var nl=Math.hypot(n[0],n[1],n[2])||1;n=[n[0]/nl,n[1]/nl,n[2]/nl];
+    if(n[0]*toCam[0]+n[1]*toCam[1]+n[2]*toCam[2]<0)n=[-n[0],-n[1],-n[2]];
+    var diff=Math.max(0,n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2]);
+    var fill=Math.max(0,-n[0]*LIGHT[0]+n[1]*0.25-n[2]*LIGHT[2])*0.16;
+    var spec=Math.pow(Math.max(0,n[0]*half[0]+n[1]*half[1]+n[2]*half[2]),26)*(f.kind==="panel"?0.10:0.34);
+    var k=0.50+0.58*diff+fill;
+    if(f.edge==="groove")k*=0.40;else if(f.edge==="lip")k*=0.64;
+    if(f.kind==="cap")k*=0.96;
     var base=f.base;
     if(F.sel&&f.selId===F.sel)base=[Math.round(base[0]*0.55+255*0.45),
       Math.round(base[1]*0.55+122*0.45),Math.round(base[2]*0.55+26*0.45)];
+    var fog=dMax>dMin?clamp((it.depth-dMin)/(dMax-dMin),0,1)*0.13:0;
     ctx.beginPath();
     pts.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1])});
     ctx.closePath();
     ctx.globalAlpha=f.alpha!=null?f.alpha:1;
-    ctx.fillStyle="rgb("+clamp(Math.round(base[0]*k),0,255)+","+
-      clamp(Math.round(base[1]*k),0,255)+","+clamp(Math.round(base[2]*k),0,255)+")";
+    var fr=Math.round(clamp(base[0]*k+255*spec,0,255)),fg=Math.round(clamp(base[1]*k+255*spec,0,255)),fb=Math.round(clamp(base[2]*k+255*spec,0,255));
+    fr=Math.round(fr+(233-fr)*fog);fg=Math.round(fg+(240-fg)*fog);fb=Math.round(fb+(247-fb)*fog);
+    ctx.fillStyle="rgb("+fr+","+fg+","+fb+")";
     ctx.fill();ctx.globalAlpha=1;
     if(F.sel&&f.selId===F.sel){ctx.strokeStyle="#ff6a00";ctx.lineWidth=1.6;ctx.stroke()}
     else if(f.edge!=="groove"&&f.edge!=="lip"){
-      ctx.strokeStyle="rgba(52,74,96,.38)";ctx.lineWidth=0.7;ctx.stroke();
+      ctx.strokeStyle="rgba(52,74,96,.30)";ctx.lineWidth=0.6;ctx.stroke();
     }
     if(f.kind==="cap"&&f.cap){
       var cap=f.cap,p=cap.p,wall=Math.max(1.6,Math.min(p.w,p.h)*0.11);
@@ -7845,7 +8057,7 @@ function drawFree(){
   [["X",[1,0,0],"#d92d20"],["Y",[0,1,0],"#0a8a4a"],["Z",[0,0,1],"#0068d8"]].forEach(function(ax){
     var vv=ax[1];
     var x1=vv[0]*pr.cyaw-vv[2]*pr.syaw,z1=vv[0]*pr.syaw+vv[2]*pr.cyaw;
-    var y2=vv[1]*pr.cp-z1*pr.sp;
+    var y2=vv[1]*pr.cp+z1*pr.sp;
     ctx.strokeStyle=ax[2];ctx.fillStyle=ax[2];ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(gx2,gy2);ctx.lineTo(gx2+x1*26,gy2-y2*26);ctx.stroke();
     ctx.font="800 11px sans-serif";ctx.textAlign="center";
@@ -8800,7 +9012,7 @@ function setMode(mode){
   }else{
     F.spin=false;
     var sb=q("#bldSpin");if(sb)sb.textContent="旋转演示";
-    if(hint)hint.textContent="拖动旋转 · 滚轮 / 双指缩放";
+    if(hint)hint.textContent="拖动旋转（松手惯性）· 滚轮缩放 · 右键平移 · 双击复位";
     var dbar2=q("#frDragBar");if(dbar2)dbar2.style.display="none";
     var hud2=q("#frDragHud");if(hud2)hud2.classList.remove("show");
     F.guides=[];F.dragging=false;
@@ -8825,11 +9037,10 @@ document.addEventListener("click",function(e){
   if(viewBtn){
     e.stopPropagation();e.preventDefault();
     var v=viewBtn.getAttribute("data-view3d");
-    if(v==="iso"){F.cam.yaw=-0.65;F.cam.pitch=0.5}
-    if(v==="front"){F.cam.yaw=0;F.cam.pitch=0.1}
-    if(v==="side"){F.cam.yaw=Math.PI/2;F.cam.pitch=0.1}
-    if(v==="top"){F.cam.yaw=-0.65;F.cam.pitch=1.45}
-    F.cam.zoom=1;markViews(v);drawFree();return;
+    var preset={iso:{yaw:-0.68,pitch:0.52},front:{yaw:0,pitch:0.12},
+      side:{yaw:Math.PI/2,pitch:0.12},top:{yaw:-0.68,pitch:1.42}}[v];
+    if(preset)animateFreeCam({yaw:preset.yaw,pitch:preset.pitch,zoom:1,panX:0,panY:0});
+    markViews(v);return;
   }
   var tog=e.target.closest&&e.target.closest("[data-btog]");
   if(tog){
@@ -8846,16 +9057,16 @@ document.addEventListener("click",function(e){
   if(id==="bldZoomIn"||id==="bldZoomOut"||id==="bldSpin"||id==="bldPng"||
      id==="bldStl"||id==="bldPdf"||id==="bldResetView"){
     e.stopPropagation();e.preventDefault();
-    if(id==="bldZoomIn")F.cam.zoom=clamp(F.cam.zoom*1.2,0.4,3);
-    if(id==="bldZoomOut")F.cam.zoom=clamp(F.cam.zoom/1.2,0.4,3);
-    if(id==="bldResetView"){F.cam.yaw=-0.65;F.cam.pitch=0.5;F.cam.zoom=1;markViews("iso")}
+    if(id==="bldZoomIn"){smoothZoomFree(1.25);return}
+    if(id==="bldZoomOut"){smoothZoomFree(0.8);return}
+    if(id==="bldResetView"){animateFreeCam({yaw:-0.68,pitch:0.52,zoom:1,panX:0,panY:0});markViews("iso");return}
     if(id==="bldSpin"){
       F.spin=!F.spin;
       e.target.textContent=F.spin?"停止旋转":"旋转演示";
       if(F.spin){
         var stepFn=function(){
           if(!F.spin||F.mode!=="free")return;
-          F.cam.yaw+=0.012;drawFree();requestAnimationFrame(stepFn);
+          F.cam.yaw+=0.007;drawFree();requestAnimationFrame(stepFn);
         };
         requestAnimationFrame(stepFn);
       }
@@ -8897,7 +9108,7 @@ function featureName(part,axis,off){
 function dragDeltaWorld(dxPx,dyPx,scale){
   var cyaw=Math.cos(F.cam.yaw),syaw=Math.sin(F.cam.yaw),
       cp=Math.cos(F.cam.pitch),sp=Math.sin(F.cam.pitch);
-  var basis=[[cyaw,syaw*sp],[0,-cp],[-syaw,cyaw*sp]];
+  var basis=[[cyaw,-syaw*sp],[0,-cp],[-syaw,-cyaw*sp]];
   var axes=PLANE_AXES[F.plane],b1=basis[axes[0]],b2=basis[axes[1]];
   var det=b1[0]*b2[1]-b2[0]*b1[1];
   if(Math.abs(det)<0.055)return null;
@@ -9011,6 +9222,37 @@ function updateDragHud(part){
 
 /* 画布指针：拖零件移动吸附 / 拖空白旋转 / 双指缩放 / 点选 */
 var pointers={},lastPinch=0,downPos=null,movedPx=0,dragPart=null;
+var velYawF=0,velPitchF=0,inertiaRafF=0,zoomAnimF=0,stagePanning=false;
+function animateFreeCam(target,dur){
+  var from={yaw:F.cam.yaw,pitch:F.cam.pitch,zoom:F.cam.zoom,panX:F.cam.panX||0,panY:F.cam.panY||0};
+  var dyaw=target.yaw-from.yaw;
+  while(dyaw>Math.PI)dyaw-=Math.PI*2;while(dyaw<-Math.PI)dyaw+=Math.PI*2;
+  var t0=performance.now();dur=dur||480;cancelAnimationFrame(inertiaRafF);
+  (function stepFn(now){
+    var t=clamp((now-t0)/dur,0,1),e2=1-Math.pow(1-t,3);
+    F.cam.yaw=from.yaw+dyaw*e2;
+    F.cam.pitch=from.pitch+(target.pitch-from.pitch)*e2;
+    F.cam.zoom=from.zoom+(target.zoom-from.zoom)*e2;
+    F.cam.panX=from.panX+((target.panX||0)-from.panX)*e2;
+    F.cam.panY=from.panY+((target.panY||0)-from.panY)*e2;
+    drawFree();
+    if(t<1)inertiaRafF=requestAnimationFrame(stepFn);
+  })(t0);
+}
+function smoothZoomFree(factor,cx,cy){
+  var canvas=q("#bldCanvas2"),rect=canvas.getBoundingClientRect();
+  var px=(cx==null?rect.width/2:cx-rect.left)-rect.width/2;
+  var py=(cy==null?rect.height/2:cy-rect.top)-rect.height/2;
+  var target=clamp(F.cam.zoom*factor,0.35,3.2),ratio=target/F.cam.zoom;
+  F.cam.panX=(F.cam.panX||0)-px*(ratio-1);
+  F.cam.panY=(F.cam.panY||0)-py*(ratio-1);
+  var from=F.cam.zoom,t0=performance.now();cancelAnimationFrame(zoomAnimF);
+  (function stepFn(now){
+    var t=clamp((now-t0)/160,0,1),e2=1-Math.pow(1-t,2);
+    F.cam.zoom=from+(target-from)*e2;drawFree();
+    if(t<1)zoomAnimF=requestAnimationFrame(stepFn);
+  })(t0);
+}
 function isStageCanvas(e){return e.target&&e.target.id==="bldCanvas2"}
 function cancelDrag(restore){
   if(!dragPart)return;
@@ -9028,8 +9270,10 @@ document.addEventListener("pointerdown",function(e){
   e.stopPropagation();
   try{e.target.setPointerCapture(e.pointerId)}catch(err){}
   pointers[e.pointerId]={x:e.clientX,y:e.clientY};
-  downPos={x:e.clientX,y:e.clientY};movedPx=0;
-  if(Object.keys(pointers).length===1&&F.dragMode==="move"&&e.button!==2){
+  downPos={x:e.clientX,y:e.clientY};movedPx=0;velYawF=0;velPitchF=0;
+  stagePanning=(e.button===2||e.shiftKey);
+  cancelAnimationFrame(inertiaRafF);
+  if(Object.keys(pointers).length===1&&F.dragMode==="move"&&e.button!==2&&!e.shiftKey){
     var canvas=q("#bldCanvas2"),rect=canvas.getBoundingClientRect();
     var part=pick(e.clientX-rect.left,e.clientY-rect.top);
     if(part){
@@ -9067,8 +9311,14 @@ document.addEventListener("pointermove",function(e){
     if(dragPart)cancelDrag(true);
     var p1=pointers[ids[0]],p2=pointers[ids[1]];
     var d=Math.hypot(p1.x-p2.x,p1.y-p2.y);
-    if(lastPinch>0)F.cam.zoom=clamp(F.cam.zoom*d/lastPinch,0.4,3);
+    if(lastPinch>0)F.cam.zoom=clamp(F.cam.zoom*d/lastPinch,0.35,3.2);
     lastPinch=d;movedPx=99;
+    drawFree();return;
+  }
+  if(stagePanning){
+    movedPx+=Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y);
+    F.cam.panX=(F.cam.panX||0)+(e.clientX-prev.x);
+    F.cam.panY=(F.cam.panY||0)+(e.clientY-prev.y);
     drawFree();return;
   }
   movedPx+=Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y);
@@ -9097,16 +9347,18 @@ document.addEventListener("pointermove",function(e){
     updateDragHud(part);
     return;
   }
-  F.cam.yaw+=(e.clientX-prev.x)*0.008;
-  F.cam.pitch=clamp(F.cam.pitch+(e.clientY-prev.y)*0.006,-0.2,1.5);
+  velYawF=(e.clientX-prev.x)*0.0072;velPitchF=(e.clientY-prev.y)*0.0056;
+  F.cam.yaw+=velYawF;
+  F.cam.pitch=clamp(F.cam.pitch+velPitchF,0.05,1.45);
   markViews("");
   drawFree();
 },true);
 function endStagePointer(e){
   if(F.mode!=="free"||!pointers[e.pointerId])return;
   e.stopPropagation();
-  var wasClick=downPos&&movedPx<6&&Object.keys(pointers).length===1;
+  var wasClick=downPos&&movedPx<6&&Object.keys(pointers).length===1&&!stagePanning;
   delete pointers[e.pointerId];lastPinch=0;
+  if(stagePanning){stagePanning=false;downPos=null;return}
   if(dragPart){
     var part=null;
     F.parts.forEach(function(x){if(x.id===dragPart.id)part=x});
@@ -9129,9 +9381,21 @@ function endStagePointer(e){
     renderAll();
     if(p)toast("已选中"+partTitle(p)+"，按住它拖动移动，靠近杆件自动吸附");
   }
+  if(!wasClick&&(Math.abs(velYawF)>0.0016||Math.abs(velPitchF)>0.0016)){
+    (function glide(){
+      velYawF*=0.93;velPitchF*=0.93;
+      F.cam.yaw+=velYawF;F.cam.pitch=clamp(F.cam.pitch+velPitchF,0.05,1.45);
+      drawFree();
+      if(Math.abs(velYawF)>0.0004||Math.abs(velPitchF)>0.0004)inertiaRafF=requestAnimationFrame(glide);
+    })();
+  }
   downPos=null;
 }
 document.addEventListener("pointerup",endStagePointer,true);
+document.addEventListener("contextmenu",function(e){if(isStageCanvas(e))e.preventDefault()});
+document.addEventListener("dblclick",function(e){
+  if(F.mode==="free"&&isStageCanvas(e))animateFreeCam({yaw:-0.68,pitch:0.52,zoom:1,panX:0,panY:0});
+});
 document.addEventListener("pointercancel",function(e){
   delete pointers[e.pointerId];lastPinch=0;downPos=null;
   if(dragPart){cancelDrag(true);renderAll()}
@@ -9139,8 +9403,7 @@ document.addEventListener("pointercancel",function(e){
 document.addEventListener("wheel",function(e){
   if(F.mode!=="free"||!isStageCanvas(e))return;
   e.stopPropagation();e.preventDefault();
-  F.cam.zoom=clamp(F.cam.zoom*(e.deltaY<0?1.1:0.9),0.4,3);
-  drawFree();
+  smoothZoomFree(Math.exp(-e.deltaY*0.0016),e.clientX,e.clientY);
 },{capture:true,passive:false});
 /* 键盘：画布聚焦时移动/复制/删除/撤销 */
 document.addEventListener("keydown",function(e){
