@@ -1107,6 +1107,53 @@ footer .bar{border-top:1px solid var(--line);color:var(--ink3)}
 /* 导航点击修复：触摸即时响应，手机端案例/关于不再隐藏（12 项正好三行） */
 nav.main a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,106,0,.25);cursor:pointer}
 @media(max-width:620px){nav.main a[href="#cases"],nav.main a[href="#about"]{display:inline-flex}}
+
+/* ===== 三维拼装 ===== */
+@media(min-width:901px){nav.main a{padding:12px 13px}}
+@media(max-width:900px){nav.main a[href="#inquiry"]{grid-column:span 4}}
+.bld{display:grid;grid-template-columns:1.28fr .72fr;gap:16px;align-items:start}
+.bld-stage{overflow:hidden}
+.bld-canvas-wrap{position:relative;background:linear-gradient(180deg,#f4f8fc,#e8eff6)}
+#bldCanvas{display:block;width:100%;height:520px;touch-action:none;cursor:grab}
+#bldCanvas:active{cursor:grabbing}
+.bld-hint{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:12.5px;color:var(--ink2);pointer-events:none}
+.bld-views{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bld-views button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 11px;font-size:13px;font-weight:700;color:var(--ink2);min-height:34px}
+.bld-views button:hover,.bld-views button.on{border-color:var(--blue);color:var(--blue)}
+.bld-bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.bld-bar label{font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.bld-bar input[type=range]{width:130px;accent-color:var(--blue);height:32px}
+.bld-bar .sp{flex:1}
+.bld-ctrl{padding:20px 22px}
+.bld-ctrl h3{font-size:17px;margin-bottom:4px}
+.bld-ctrl .sub{font-size:13px;color:var(--ink2);margin-bottom:8px}
+.bld-row{padding:11px 0;border-top:1px dashed var(--line)}
+.bld-row .lab{display:block;font-weight:700;color:var(--ink2);font-size:13.5px;margin-bottom:8px}
+.bld-ctrl select{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px;background:#fff;min-height:44px}
+.bld-dim{display:grid;grid-template-columns:34px 1fr 92px;gap:10px;align-items:center;margin-bottom:8px}
+.bld-dim b{font-size:13.5px;color:var(--ink2)}
+.bld-dim input[type=range]{accent-color:var(--blue);height:32px;width:100%}
+.bld-dim .num input{width:52px}
+.bld-checks{display:grid;gap:8px}
+.bld-checks .check{padding:8px 12px;min-height:42px}
+.bld-result{margin-top:14px;background:#fff7ef;border:1px solid #ffd9ba;border-radius:10px;padding:16px}
+.bld-result small{display:block;color:var(--ink2);font-size:12.5px}
+.bld-result .tot{color:var(--orange);font-size:28px;font-weight:700;line-height:1.2}
+.bld-result .meta{font-size:13px;color:var(--ink2);line-height:1.75;margin-top:4px}
+.bld-result .meta .ok{color:#0a8a4a;font-weight:700}
+.bld-result .meta .warn{color:var(--orange);font-weight:700}
+.bld-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.bld-acts .btn{padding:10px 6px;font-size:13.5px}
+.bld-bom{margin-top:16px;padding:20px 22px}
+.bld-bom h3{font-size:17px;margin-bottom:4px}
+.bld-bom .sub{font-size:13px;color:var(--ink2);margin-bottom:12px}
+.bld-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.bld-table th,.bld-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.bld-table th{background:#f5f7fa;color:var(--ink2)}
+.bld-table td.r,.bld-table th.r{text-align:right;white-space:nowrap}
+.bld-table tr.sum td{font-weight:700;background:#fff7ef}
+@media(max-width:980px){.bld{grid-template-columns:1fr}#bldCanvas{height:400px}}
+@media(max-width:620px){#bldCanvas{height:330px}.bld-ctrl{padding:16px}.bld-bom{padding:16px 12px}.bld-table{font-size:12px}.bld-table th,.bld-table td{padding:7px 5px}.bld-hint{display:none}}
 </style>
 </head>
 <body>
@@ -1159,6 +1206,7 @@ nav.main a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,106,0,
         <a href="#solutions"><span class="flame">●</span><span class="nav-long">非标</span>自动化产线</a>
         <a href="#profiles">铝型材选型</a>
         <a href="#configurator">配置算价</a>
+        <a href="#builder">三维拼装</a>
         <a href="#parts">自动化零件</a>
         <a href="#accessories">型材配件</a>
         <a href="#diy">DIY定制</a>
@@ -1174,7 +1222,7 @@ nav.main a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,106,0,
 <script>
 /* 导航先行绑定：页面内容多、脚本在文末，手机上不等全部脚本跑完，点导航也能立刻跳转 */
 (function(){
-  var VIEWS={home:1,top:1,profiles:1,configurator:1,parts:1,accessories:1,solutions:1,cases:1,calc:1,knowledge:1,diy:1,inquiry:1,about:1};
+  var VIEWS={home:1,top:1,profiles:1,configurator:1,builder:1,parts:1,accessories:1,solutions:1,cases:1,calc:1,knowledge:1,diy:1,inquiry:1,about:1};
   function go(name){
     if(name==="top")name="home";
     if(!VIEWS[name])return false;
@@ -1280,7 +1328,7 @@ nav.main a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,106,0,
   </div>
 
   <div class="toolstrip" aria-label="工程师工具入口">
-    <button class="tool-btn" type="button" data-navto="configurator"><span class="ic">3D</span><span><b>3D / CAD 下载</b><span>截面 SVG · DXF · 模型索取</span></span></button>
+    <button class="tool-btn" type="button" data-navto="builder"><span class="ic">3D</span><span><b>三维拼装</b><span>选模型拼框架 · 旋转预览 · 下料算价</span></span></button>
     <button class="tool-btn" type="button" data-navto="calc"><span class="ic">算</span><span><b>计算选型</b><span>挠度 · 线速节拍 · 气缸推力</span></span></button>
     <button class="tool-btn" type="button" data-navto="inquiry"><span class="ic">图</span><span><b>上传图纸报价</b><span>CAD / PDF / Excel 清单</span></span></button>
     <button class="tool-btn" type="button" id="toolBom"><span class="ic">表</span><span><b>BOM 询价导出</b><span>询价篮一键导出清单</span></span></button>
@@ -1487,7 +1535,7 @@ nav.main a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,106,0,
   <div class="wrap">
     <div class="sec-head">
       <h2>系列详情 · 配置算价</h2>
-      <p>规格 / 长度 / 追加工 / 数量选好，参考价与重量实时计算，可下载截面图与 CAD</p>
+      <p>规格 / 长度 / 追加工 / 数量选好，参考价与重量实时计算，可下载截面图与 CAD · <button type="button" class="more-link" data-navto="builder" style="min-height:32px">想拼整框架？去三维拼装 ›</button></p>
     </div>
     <div class="panel config">
       <div class="config-left">
@@ -1544,6 +1592,90 @@ nav.main a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,106,0,
         </div>
         <p class="note">长度 50–6000mm 可定尺；超长、特殊孔位与角度请附图纸询价。参考价按当前规格米价与追加工单价估算，不含运费。</p>
       </div>
+    </div>
+  </div>
+</section></div>
+
+<!-- ===== 三维拼装 ===== -->
+<div class="view" data-view="builder"><div class="wrap subbar"><button type="button" data-navto="home">首页</button><span>›</span><b>三维拼装 · 选模型拼框架</b></div><section class="block" id="builder">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>三维拼装 · 自己选模型拼框架</h2>
+      <p>选模板、型材规格与长宽高，配角码 / 脚轮 / 层板，拖动旋转缩放预览，拼好自动出下料清单算价</p>
+    </div>
+    <div class="bld">
+      <div class="panel bld-stage">
+        <div class="bld-canvas-wrap">
+          <canvas id="bldCanvas" aria-label="铝型材框架三维预览，可拖动旋转、滚轮或双指缩放"></canvas>
+          <div class="bld-hint">拖动旋转 · 滚轮 / 双指缩放</div>
+          <div class="bld-views" id="bldViews">
+            <button type="button" data-view3d="iso" class="on">等轴测</button>
+            <button type="button" data-view3d="front">正面</button>
+            <button type="button" data-view3d="side">侧面</button>
+            <button type="button" data-view3d="top">顶面</button>
+          </div>
+        </div>
+        <div class="bld-bar">
+          <label>爆炸视图 <input type="range" id="bldExplode" min="0" max="100" value="0" aria-label="爆炸视图程度"></label>
+          <button class="btn btn-ghost" type="button" id="bldSpin" style="min-height:38px;padding:7px 14px">旋转演示</button>
+          <span class="sp"></span>
+          <button class="btn btn-ghost" type="button" id="bldZoomOut" aria-label="缩小" style="min-height:38px;padding:7px 14px">− 缩小</button>
+          <button class="btn btn-ghost" type="button" id="bldZoomIn" aria-label="放大" style="min-height:38px;padding:7px 14px">+ 放大</button>
+        </div>
+      </div>
+      <div class="panel bld-ctrl">
+        <h3>拼装参数</h3>
+        <p class="sub">改任何一项，三维模型、下料清单与参考价同步更新。</p>
+        <div class="bld-row"><span class="lab">框架模板</span><div class="opts" id="bldTpls"></div></div>
+        <div class="bld-row"><span class="lab">型材规格（立柱 / 横梁同规格）</span>
+          <select id="bldProfile" aria-label="型材规格"></select>
+          <div class="opts" id="bldSurfs" style="margin-top:9px"></div>
+        </div>
+        <div class="bld-row"><span class="lab">外形尺寸（mm）</span>
+          <div class="bld-dim"><b>长 W</b><input type="range" id="bldWr" min="300" max="3000" step="50" aria-label="长度滑杆"><span class="num"><input id="bldW" type="number" min="300" max="4000" step="10" aria-label="长度毫米"><span class="unit">mm</span></span></div>
+          <div class="bld-dim"><b>深 D</b><input type="range" id="bldDr" min="300" max="2000" step="50" aria-label="深度滑杆"><span class="num"><input id="bldD" type="number" min="300" max="3000" step="10" aria-label="深度毫米"><span class="unit">mm</span></span></div>
+          <div class="bld-dim"><b>高 H</b><input type="range" id="bldHr" min="300" max="3000" step="50" aria-label="高度滑杆"><span class="num"><input id="bldH" type="number" min="300" max="4000" step="10" aria-label="高度毫米"><span class="unit">mm</span></span></div>
+        </div>
+        <div class="bld-row"><span class="lab">中间层数（层板横梁）</span>
+          <div class="opts"><span class="num"><button type="button" id="bldShelfMinus" aria-label="减少层数">−</button><input id="bldShelf" type="number" min="0" max="5" value="1" aria-label="中间层数"><button type="button" id="bldShelfPlus" aria-label="增加层数">+</button><span class="unit">层</span></span>
+          <span style="font-size:12.5px;color:var(--ink3)">货架 / 工作台加层，防护罩 / 龙门架可设 0</span></div>
+        </div>
+        <div class="bld-row"><span class="lab">配件</span>
+          <div class="bld-checks">
+            <label class="check"><input type="checkbox" id="bldCorner" checked> 角码连接件（含螺栓螺母）<span class="fee" id="bldCornerFee"></span></label>
+            <label class="check"><input type="checkbox" id="bldPanel"> 围板 / 层板（铝塑板）<span class="fee">参考 ¥160 / m²</span></label>
+            <label class="check"><input type="checkbox" id="bldCaster"> 脚轮 ×4（带刹车）<span class="fee" id="bldCasterFee"></span></label>
+            <label class="check"><input type="checkbox" id="bldLeveling" checked> 调节脚 ×4<span class="fee">参考 ¥12 / 个</span></label>
+            <label class="check"><input type="checkbox" id="bldEndcap" checked> 端盖 ×4<span class="fee">参考 ¥1.2 / 个</span></label>
+          </div>
+        </div>
+        <div class="bld-row"><span class="lab">承重校核与套数</span>
+          <div class="opts">
+            <span class="num"><input id="bldLoad" type="number" min="0" max="5000" value="100" aria-label="顶部承重公斤" style="width:64px"><span class="unit">kg 承重</span></span>
+            <span class="num"><button type="button" id="bldQtyMinus" aria-label="减少套数">−</button><input id="bldQty" type="number" min="1" max="999" value="1" aria-label="套数"><button type="button" id="bldQtyPlus" aria-label="增加套数">+</button><span class="unit">套</span></span>
+          </div>
+        </div>
+        <div class="bld-result">
+          <small>参考总价（正式报价以询价确认，不含运费）</small>
+          <div class="tot" id="bldTotal">¥0</div>
+          <div class="meta" id="bldMeta"></div>
+        </div>
+        <div class="bld-acts">
+          <button class="btn btn-orange" type="button" id="bldAdd">加入询价篮</button>
+          <button class="btn btn-primary" type="button" id="bldInquiry">带此框架询价</button>
+          <button class="btn btn-ghost" type="button" id="bldCsv">下载下料清单 CSV</button>
+          <button class="btn btn-ghost" type="button" id="bldCopy">复制拼装清单</button>
+        </div>
+        <p class="note">横梁按立柱内侧下料（长 = 外形 − 2×截面边长）；矩形截面（4080 等）三维按系列边长示意，方向与孔位询价时确认。承重为最长横梁挠度估算，正式承重结构请附载荷图复核。</p>
+      </div>
+    </div>
+    <div class="panel bld-bom">
+      <h3>下料清单（BOM）</h3>
+      <p class="sub" id="bldBomSub"></p>
+      <div style="overflow-x:auto"><table class="bld-table">
+        <thead><tr><th>物料</th><th>规格 / 长度</th><th class="r">数量</th><th class="r">参考单价</th><th class="r">参考小计</th></tr></thead>
+        <tbody id="bldBomBody"></tbody>
+      </table></div>
     </div>
   </div>
 </section></div>
@@ -1835,6 +1967,7 @@ nav.main a{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,106,0,
         <button type="button" data-foot-filter="欧标">欧标型材</button>
         <button type="button" data-foot-filter="国标">国标型材</button>
         <a href="#configurator">配置算价</a>
+        <a href="#builder">三维拼装</a>
         <a href="#accessories">型材配件</a>
       </div>
       <div>
@@ -2127,6 +2260,7 @@ var TREE=[
     {t:"定位固定",sub:"定位销 · 夹钳 · 调整块",act:function(){gotoParts("定位固定")}}
   ]},
   {grp:"工程师工具",items:[
+    {t:"三维拼装",sub:"选模型拼框架 · 下料算价",act:function(){gotoSel("#builder")}},
     {t:"3D / CAD 下载",sub:"截面 SVG · DXF · STEP 索取",act:function(){gotoSel("#configurator")}},
     {t:"计算选型",sub:"挠度应力 · 节拍 · 气缸推力",act:function(){gotoSel("#calc")}},
     {t:"图纸 / BOM 询价",sub:"整套清单一次核价",act:function(){gotoSel("#inquiry")}}
@@ -2223,6 +2357,7 @@ $("#sortSel").addEventListener("change",renderProducts);
 function doSearch(q){
   q=(q||"").trim();
   if(window.__searchParts&&window.__searchParts(q))return;
+  if(/三维|拼装|拼框架|框架设计|货架|工作台架|防护罩|龙门架/.test(q)){gotoSel("#builder");toast("已定位到三维拼装，选模板就能拼框架");return}
   if(/衣柜|DIY|隔断|家具|展示架|厨房|卫浴/i.test(q)){gotoSel("#diy");toast("已定位到铝型材 DIY 定制");return}
   if(/输送|装配|检测|视觉|桁架|立库|AGV|仓储|减速机|马达|行星架|产线/i.test(q)){gotoSel("#solutions");toast("已定位到非标自动化产线");return}
   if(/角码|螺母|端盖|铰链|脚轮|配件/.test(q)){gotoSel("#accessories");toast("已定位到型材配件");return}
@@ -2771,7 +2906,7 @@ calcDefl();calcSpeed();calcCyl();
 <script>
 "use strict";
 /* ================= 子页路由：首页短，长内容进子页 ================= */
-var VIEW_OF={home:"home",top:"home",profiles:"profiles",configurator:"configurator",parts:"parts",
+var VIEW_OF={home:"home",top:"home",profiles:"profiles",configurator:"configurator",builder:"builder",parts:"parts",
   accessories:"accessories",solutions:"solutions",cases:"cases",calc:"calc",knowledge:"knowledge",diy:"diy",
   inquiry:"inquiry",about:"about"};
 var currentView="home",hashGuard=false;
@@ -3338,7 +3473,7 @@ PARTS.forEach(function(g){g.items.forEach(function(it){sgIndex.push({label:it[0]
 [["非标自动化产线","整线交钥匙","产线","line","solutions"],["机器视觉检测","毫秒级在线全检","产线","line","solutions"],
  ["自动上下料","桁架 / 机器人","产线","line","solutions"],["智能仓储 AGV","立库 + WMS","产线","line","solutions"],
  ["两米衣柜定制","DIY 家居案例","DIY","line","cases"],["铝型材 DIY 定制","六大类按图定制","DIY","line","diy"],
- ["计算选型","挠度 / 线速 / 气缸","工具","part","calc"],["上传图纸询价","CAD / BOM 整单核价","工具","part","inquiry"],
+ ["三维拼装","选模型拼框架 · 下料算价","工具","part","builder"],["计算选型","挠度 / 线速 / 气缸","工具","part","calc"],["上传图纸询价","CAD / BOM 整单核价","工具","part","inquiry"],
  ["型材配件","角件螺母脚轮","配件","part","accessories"],["知识中心","20 篇选型指南","知识","part","knowledge"]
 ].forEach(function(x){sgIndex.push({label:x[0],sub:x[1],cat:x[2],cls:x[3],act:function(){showView(x[4])}})});
 var sgBox=document.createElement("div");sgBox.className="suggest";sgBox.id="suggestBox";
@@ -3587,7 +3722,7 @@ function injectBasketQty(){
         var unit=it.total!=null&&it.qty>0?it.total/it.qty:null;
         it.qty=Math.max(1,it.qty+delta);
         if(unit!=null)it.total=unit*it.qty;
-        it.title=it.title.replace(/×\s*\d+\s*支/,"× "+it.qty+" 支");
+        it.title=it.title.replace(/×\s*\d+\s*(支|套)/,"× "+it.qty+" $1");
         it.detail=it.detail.replace(/数量\s*\d+/,"数量 "+it.qty);
         renderBasket();
       });
@@ -3604,6 +3739,425 @@ if("IntersectionObserver" in window&&!(window.matchMedia&&window.matchMedia("(pr
   },{threshold:.08});
   qa(".home-sec,.trustbar,.toolstrip").forEach(function(el){el.classList.add("rv");io.observe(el)});
 }
+})();
+</script>
+<script>
+"use strict";
+/* ================= 三维拼装：选模板/规格/尺寸拼框架，旋转缩放预览，下料算价 ================= */
+(function(){
+var TPLS=[
+ {id:"table",name:"工作台架",pid:"eu4040",W:1200,D:800,H:900,shelf:1,panel:false,caster:false,leveling:true},
+ {id:"rack",name:"仓储货架",pid:"eu4040",W:1500,D:600,H:1800,shelf:3,panel:true,caster:false,leveling:true},
+ {id:"guard",name:"设备防护罩",pid:"eu3030",W:1000,D:1000,H:1200,shelf:0,panel:true,caster:false,leveling:true},
+ {id:"gantry",name:"龙门架",pid:"eu4080",W:1600,D:900,H:1400,shelf:0,panel:false,caster:true,leveling:false},
+ {id:"wardrobe",name:"衣柜框架",pid:"eu5050",W:1800,D:600,H:2000,shelf:2,panel:false,caster:false,leveling:true},
+ {id:"cart",name:"移动小车",pid:"eu3030",W:900,D:600,H:1000,shelf:1,panel:true,caster:true,leveling:false}
+];
+var B={tpl:"table",pid:"eu4040",surf:"阳极氧化·银白",W:1200,D:800,H:900,shelf:1,
+  corner:true,panel:false,caster:false,leveling:true,endcap:true,load:100,qty:1};
+var cam={yaw:-0.65,pitch:0.5,zoom:1,explode:0,spin:false};
+function el(id){return document.getElementById(id)}
+function clamp(v,a,b,d){v=Math.round(+v);if(!isFinite(v))v=d;return Math.max(a,Math.min(b,v))}
+function tplName(){for(var i=0;i<TPLS.length;i++)if(TPLS[i].id===B.tpl)return TPLS[i].name;return "自定义框架"}
+function cornerPrice(t){return t<=30?3.5:(t<=45?5:8)}
+function casterPrice(t){return t>=40?28:18}
+
+/* ---- 拼装模型：生成型材杆件与板件（中心坐标 + 尺寸，mm） ---- */
+function buildModel(){
+  var p=profileById(B.pid),t=p.w,W=B.W,D=B.D,H=B.H;
+  var foot=B.caster?75:(B.leveling?45:0);
+  var boxes=[],members=[]; /* members: {len,role} */
+  function bar(cx,cy,cz,sx,sy,sz,role,len){
+    boxes.push({c:[cx,cy,cz],s:[sx,sy,sz],kind:"bar",axis:sx>=sy&&sx>=sz?0:(sy>=sz?1:2)});
+    members.push({len:Math.round(len),role:role});
+  }
+  var postLen=H-foot;
+  [[t/2,t/2],[W-t/2,t/2],[t/2,D-t/2],[W-t/2,D-t/2]].forEach(function(xz){
+    bar(xz[0],foot+postLen/2,xz[1],t,postLen,t,"立柱",postLen);
+  });
+  var levels=[foot+t/2];
+  for(var i=1;i<=B.shelf;i++)levels.push(foot+(H-foot)*i/(B.shelf+1));
+  levels.push(H-t/2);
+  levels.forEach(function(y,li){
+    var role=li===0?"底部横梁":(li===levels.length-1?"顶部横梁":"层横梁");
+    bar(W/2,y,t/2,W-2*t,t,t,role,W-2*t);
+    bar(W/2,y,D-t/2,W-2*t,t,t,role,W-2*t);
+    bar(t/2,y,D/2,t,t,D-2*t,role,D-2*t);
+    bar(W-t/2,y,D/2,t,t,D-2*t,role,D-2*t);
+  });
+  var panels=[];
+  if(B.panel){
+    for(var j=1;j<levels.length-1;j++){
+      boxes.push({c:[W/2,levels[j]+t/2+9,D/2],s:[W-2*t,18,D-2*t],kind:"panel",axis:0});
+      panels.push({name:"层板",area:(W-2*t)*(D-2*t)/1e6});
+    }
+    if(B.shelf===0||B.tpl==="guard"){
+      boxes.push({c:[W/2,foot+(H-foot)/2,D-t-4],s:[W-2*t,H-foot-2*t,8],kind:"panel",axis:0});
+      panels.push({name:"后围板",area:(W-2*t)*(H-foot-2*t)/1e6});
+      boxes.push({c:[t+4,foot+(H-foot)/2,D/2],s:[8,H-foot-2*t,D-2*t],kind:"panel",axis:2});
+      boxes.push({c:[W-t-4,foot+(H-foot)/2,D/2],s:[8,H-foot-2*t,D-2*t],kind:"panel",axis:2});
+      panels.push({name:"侧围板",area:(D-2*t)*(H-foot-2*t)/1e6});
+      panels.push({name:"侧围板",area:(D-2*t)*(H-foot-2*t)/1e6});
+    }
+  }
+  if(B.caster||B.leveling){
+    [[t/2,t/2],[W-t/2,t/2],[t/2,D-t/2],[W-t/2,D-t/2]].forEach(function(xz){
+      boxes.push({c:[xz[0],foot/2,xz[1]],s:[t*0.9,foot,t*0.9],kind:"foot",axis:1});
+    });
+  }
+  return {p:p,t:t,foot:foot,boxes:boxes,members:members,levels:levels,panels:panels};
+}
+
+/* ---- 算价与 BOM ---- */
+function calcBld(){
+  var m=buildModel(),p=m.p,t=m.t;
+  var surf=SURFS.filter(function(s){return s.name===B.surf})[0]||SURFS[0];
+  var totalLen=m.members.reduce(function(a,x){return a+x.len},0);
+  var profileCost=totalLen/1000*p.price*surf.factor;
+  var cutCost=m.members.length*1.5;
+  var cornerN=B.corner?m.levels.length*8:0;
+  var cornerCost=cornerN*cornerPrice(t);
+  var panelArea=m.panels.reduce(function(a,x){return a+x.area},0);
+  var panelCost=panelArea*160;
+  var casterCost=B.caster?4*casterPrice(t):0;
+  var levelingCost=B.leveling?4*12:0;
+  var endcapCost=B.endcap?4*1.2:0;
+  var unit=profileCost+cutCost+cornerCost+panelCost+casterCost+levelingCost+endcapCost;
+  var weight=totalLen/1000*p.kg+cornerN*0.06+panelArea*3.2+(B.caster?2.4:0)+(B.leveling?0.8:0);
+  /* 最长横梁挠度估算：载荷由两根横梁分担，简支中点集中 */
+  var span=Math.max(B.W,B.D)-2*t;
+  var F=B.load*9.8/2,delta=F*Math.pow(span,3)/(48*69000*p.ix*1e4);
+  var ratio=delta>0.001?Math.round(span/delta):99999;
+  /* 按长度分组下料 */
+  var groups={};
+  m.members.forEach(function(x){
+    var k=x.len;if(!groups[k])groups[k]={len:x.len,n:0,roles:{}};
+    groups[k].n++;groups[k].roles[x.role]=1;
+  });
+  var cutList=Object.keys(groups).map(function(k){return groups[k]}).sort(function(a,b){return b.len-a.len});
+  return {m:m,p:p,t:t,totalLen:totalLen,profileCost:profileCost,cutCost:cutCost,
+    cornerN:cornerN,cornerCost:cornerCost,panelArea:panelArea,panelCost:panelCost,
+    casterCost:casterCost,levelingCost:levelingCost,endcapCost:endcapCost,
+    unit:unit,total:unit*B.qty,surfFactor:surf.factor,weight:weight,span:span,delta:delta,ratio:ratio,cutList:cutList};
+}
+function bomRows(v){
+  var rows=[];
+  v.cutList.forEach(function(g){
+    rows.push({name:v.p.std+" "+v.p.sec+" 铝型材（"+Object.keys(g.roles).join("/")+"）",
+      spec:"下料长 "+g.len+" mm · "+B.surf,n:g.n+" 支",
+      price:money(v.p.price*v.surfFactor)+"/米",sub:money(g.len*g.n/1000*v.p.price*v.surfFactor)});
+  });
+  rows.push({name:"精密切割（定尺下料）",spec:"共 "+v.m.members.length+" 支",n:v.m.members.length+" 支",price:"¥1.50/支",sub:money(v.cutCost)});
+  if(B.corner)rows.push({name:"角码连接件（含螺栓螺母）",spec:v.p.series+" 系列 / 槽宽 "+v.p.slot+"mm",n:v.cornerN+" 套",price:money(cornerPrice(v.t))+"/套",sub:money(v.cornerCost)});
+  if(v.panelArea>0)rows.push({name:"围板 / 层板（铝塑板）",spec:"合计 "+v.panelArea.toFixed(2)+" m²",n:v.m.panels.length+" 块",price:"¥160.00/m²",sub:money(v.panelCost)});
+  if(B.caster)rows.push({name:"脚轮（带刹车）",spec:v.p.series+" 系列匹配",n:"4 个",price:money(casterPrice(v.t))+"/个",sub:money(v.casterCost)});
+  if(B.leveling)rows.push({name:"调节脚",spec:v.p.series+" 系列匹配",n:"4 个",price:"¥12.00/个",sub:money(v.levelingCost)});
+  if(B.endcap)rows.push({name:"端盖",spec:v.p.sec+" 立柱顶端",n:"4 个",price:"¥1.20/个",sub:money(v.endcapCost)});
+  return rows;
+}
+function renderBld(){
+  var v=calcBld();
+  el("bldTotal").textContent=money(v.total);
+  var verdict=v.ratio>=500?'<span class="ok">挠度合格（≤L/500）</span>'
+    :(v.ratio>=250?'<span class="warn">偏软，建议加大截面或加中间支撑</span>'
+    :'<span class="warn">挠度过大，请换大规格或缩短跨距</span>');
+  el("bldMeta").innerHTML=
+    tplName()+" · "+v.p.std+" "+v.p.sec+" · "+B.W+"×"+B.D+"×"+B.H+"mm · "+B.qty+" 套<br>"+
+    "单套 "+money(v.unit)+" · 型材共 "+v.m.members.length+" 支 / "+(v.totalLen/1000).toFixed(2)+" 米 · 单套重约 "+v.weight.toFixed(1)+"kg<br>"+
+    "承重 "+B.load+"kg 时最长横梁（跨距 "+v.span+"mm）挠度 δ≈"+v.delta.toFixed(2)+"mm（L/"+v.ratio+"）"+verdict;
+  el("bldBomSub").textContent=tplName()+" "+B.W+"×"+B.D+"×"+B.H+"mm · "+v.p.std+" "+v.p.sec+" · "+B.surf+" · 以下为单套用量，套数 "+B.qty+" 套总价 "+money(v.total);
+  el("bldBomBody").innerHTML=bomRows(v).map(function(r){
+    return "<tr><td>"+esc(r.name)+"</td><td>"+esc(r.spec)+"</td><td class='r'>"+esc(r.n)+"</td><td class='r'>"+esc(r.price)+"</td><td class='r'>"+esc(r.sub)+"</td></tr>";
+  }).join("")+"<tr class='sum'><td colspan='4'>单套参考合计</td><td class='r'>"+money(v.unit)+"</td></tr>";
+  el("bldCornerFee").textContent="参考 "+money(cornerPrice(v.t))+" / 套";
+  el("bldCasterFee").textContent="参考 "+money(casterPrice(v.t))+" / 个";
+  drawBld(v);
+  return v;
+}
+
+/* ---- 三维渲染（Canvas 软件渲染：旋转/缩放/爆炸） ---- */
+var canvas=el("bldCanvas"),ctx=canvas.getContext("2d");
+function shade(hex,f){
+  var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.min(255,Math.round(r*f));g=Math.min(255,Math.round(g*f));b=Math.min(255,Math.round(b*f));
+  return "rgb("+r+","+g+","+b+")";
+}
+function drawBld(v){
+  v=v||calcBld();
+  var wrap=canvas.parentElement,w=wrap.clientWidth;
+  if(!w)return;
+  var h=canvas.clientHeight||400,dpr=window.devicePixelRatio||1;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  var W=B.W,D=B.D,H=B.H,cx=W/2,cy=H/2,cz=D/2;
+  var cyaw=Math.cos(cam.yaw),syaw=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  function proj(x,y,z){
+    var dx=x-cx,dy=y-cy,dz=z-cz;
+    var x1=dx*cyaw-dz*syaw,z1=dx*syaw+dz*cyaw;
+    var y2=dy*cp-z1*sp,z2=dy*sp+z1*cp;
+    return [x1,-y2,z2];
+  }
+  /* 按外框投影范围自动适配 */
+  var corners=[];
+  [0,W].forEach(function(x){[0,H].forEach(function(y){[0,D].forEach(function(z){corners.push(proj(x,y,z))})})});
+  var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  corners.forEach(function(c){minX=Math.min(minX,c[0]);maxX=Math.max(maxX,c[0]);minY=Math.min(minY,c[1]);maxY=Math.max(maxY,c[1])});
+  var scale=Math.min((w-64)/Math.max(1,maxX-minX),(h-104)/Math.max(1,maxY-minY))*cam.zoom;
+  var ox=w/2-(minX+maxX)/2*scale,oy=h/2-(minY+maxY)/2*scale;
+  function P(x,y,z){var q=proj(x,y,z);return [ox+q[0]*scale,oy+q[1]*scale,q[2]]}
+  /* 地面网格 */
+  ctx.strokeStyle="rgba(120,150,180,.28)";ctx.lineWidth=1;
+  var step=Math.max(200,Math.round(Math.max(W,D)/6/100)*100),ext=step;
+  ctx.beginPath();
+  for(var gx=-ext;gx<=W+ext;gx+=step){var a=P(gx,0,-ext),b=P(gx,0,D+ext);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+  for(var gz=-ext;gz<=D+ext;gz+=step){var a2=P(-ext,0,gz),b2=P(W+ext,0,gz);ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1])}
+  ctx.stroke();
+  /* 收集面并按深度排序 */
+  var faces=[],ex=cam.explode/100*0.38;
+  var FACES=[[[0,1,0],[0,1,2,3]],[[0,-1,0],[4,5,6,7]],[[1,0,0],[1,5,6,2]],[[-1,0,0],[0,4,7,3]],[[0,0,1],[3,7,6,2]],[[0,0,-1],[0,1,5,4]]];
+  v.m.boxes.forEach(function(box){
+    var c=box.c.slice();
+    if(ex>0){c[0]+=(c[0]-cx)*ex;c[1]+=(c[1]-cy)*ex;c[2]+=(c[2]-cz)*ex}
+    var hx=box.s[0]/2,hy=box.s[1]/2,hz=box.s[2]/2,pts=[];
+    [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]
+      .forEach(function(o){pts.push(P(c[0]+o[0],c[1]+o[1],c[2]+o[2]))});
+    FACES.forEach(function(f){
+      var n=f[0];
+      var nx=n[0]*cyaw-n[2]*syaw,nz=n[0]*syaw+n[2]*cyaw,ny=n[1]*cp-nz*sp,nz2=n[1]*sp+nz*cp;
+      if(nz2>0.02)return; /* 背面剔除：投影 z 朝远离观察者为正，法线 z 为负的面朝向观察者 */
+      var idx=f[1],depth=0;
+      idx.forEach(function(i){depth+=pts[i][2]});
+      faces.push({pts:idx.map(function(i){return pts[i]}),depth:depth/4,normal:[nx,ny,nz2],
+        kind:box.kind,axis:box.axis,center:P(c[0],c[1],c[2]),size:box.s,faceAxis:n[0]!==0?0:(n[1]!==0?1:2)});
+    });
+  });
+  faces.sort(function(a,b){return b.depth-a.depth}); /* 远的先画 */
+  var base={bar:"#c3cedb",panel:"#a9c8e4",foot:"#4a5560"};
+  faces.forEach(function(f){
+    var light=0.72+0.45*Math.max(0,f.normal[1]*0.8+f.normal[2]*0.45);
+    ctx.beginPath();
+    f.pts.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1])});
+    ctx.closePath();
+    ctx.fillStyle=shade(base[f.kind],light);
+    if(f.kind==="panel")ctx.globalAlpha=0.88;
+    ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle="rgba(70,90,112,.55)";ctx.lineWidth=1;ctx.stroke();
+    /* 型材槽线：沿杆件轴向在可见面中心画凹槽 */
+    if(f.kind==="bar"&&f.faceAxis!==f.axis){
+      var len=f.size[f.axis]*0.94,dir=[0,0,0];dir[f.axis]=len/2;
+      var c3=[0,0,0];
+      /* 面中心 = 四角平均（投影空间近似） */
+      var mx=0,my=0;f.pts.forEach(function(p){mx+=p[0];my+=p[1]});mx/=4;my/=4;
+      var q1=proj(dir[0],dir[1]+cy,dir[2]),q0=proj(-dir[0],-dir[1]+cy,-dir[2]);
+      var vx=(q1[0]-q0[0])*scale/2,vy=(q1[1]-q0[1])*scale/2;
+      ctx.beginPath();ctx.moveTo(mx-vx,my-vy);ctx.lineTo(mx+vx,my+vy);
+      ctx.strokeStyle="rgba(80,100,124,.75)";
+      ctx.lineWidth=Math.max(1.2,Math.min(5,v.t*scale*0.16));ctx.stroke();
+    }
+  });
+  /* 尺寸标注 */
+  ctx.font="700 13px 'Microsoft YaHei',sans-serif";ctx.textAlign="center";
+  function dim(p1,p2,text){
+    ctx.strokeStyle="rgba(0,103,185,.8)";ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+    var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,tw=ctx.measureText(text).width+14;
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    ctx.fillRect(mx-tw/2,my-11,tw,22);
+    ctx.strokeStyle="rgba(0,103,185,.45)";ctx.lineWidth=1;ctx.strokeRect(mx-tw/2,my-11,tw,22);
+    ctx.fillStyle="#00548f";ctx.fillText(text,mx,my+4.5);
+  }
+  dim(P(0,0,-70),P(W,0,-70),"长 "+W+"mm");
+  dim(P(W+70,0,0),P(W+70,0,D),"深 "+D+"mm");
+  dim(P(-70,0,0),P(-70,H,0),"高 "+H+"mm");
+}
+
+/* ---- 交互：拖动旋转 / 滚轮与双指缩放 ---- */
+var pointers={},lastPinch=0;
+canvas.addEventListener("pointerdown",function(e){
+  canvas.setPointerCapture(e.pointerId);
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+});
+canvas.addEventListener("pointermove",function(e){
+  if(!pointers[e.pointerId])return;
+  var prev=pointers[e.pointerId];
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(pointers);
+  if(ids.length===2){
+    var a=pointers[ids[0]],b=pointers[ids[1]];
+    var d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(lastPinch>0)cam.zoom=Math.max(0.45,Math.min(2.6,cam.zoom*d/lastPinch));
+    lastPinch=d;
+  }else{
+    cam.yaw+=(e.clientX-prev.x)*0.008;
+    cam.pitch=Math.max(-0.15,Math.min(1.45,cam.pitch+(e.clientY-prev.y)*0.006));
+    markView("");
+  }
+  drawBld();
+});
+function endPointer(e){delete pointers[e.pointerId];lastPinch=0}
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("wheel",function(e){
+  e.preventDefault();
+  cam.zoom=Math.max(0.45,Math.min(2.6,cam.zoom*(e.deltaY<0?1.1:0.9)));
+  drawBld();
+},{passive:false});
+function markView(name){
+  Array.prototype.forEach.call(el("bldViews").querySelectorAll("button"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-view3d")===name);
+  });
+}
+el("bldViews").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-view3d]"):null;if(!b)return;
+  var v=b.getAttribute("data-view3d");
+  if(v==="iso"){cam.yaw=-0.65;cam.pitch=0.5}
+  if(v==="front"){cam.yaw=0;cam.pitch=0.12}
+  if(v==="side"){cam.yaw=Math.PI/2;cam.pitch=0.12}
+  if(v==="top"){cam.yaw=-0.65;cam.pitch=1.42}
+  cam.zoom=1;markView(v);drawBld();
+});
+el("bldZoomIn").addEventListener("click",function(){cam.zoom=Math.min(2.6,cam.zoom*1.2);drawBld()});
+el("bldZoomOut").addEventListener("click",function(){cam.zoom=Math.max(0.45,cam.zoom/1.2);drawBld()});
+el("bldExplode").addEventListener("input",function(){cam.explode=+this.value;drawBld()});
+var spinRaf=null;
+el("bldSpin").addEventListener("click",function(){
+  cam.spin=!cam.spin;
+  this.textContent=cam.spin?"停止旋转":"旋转演示";
+  if(cam.spin){
+    var step=function(){if(!cam.spin)return;cam.yaw+=0.012;drawBld();spinRaf=requestAnimationFrame(step)};
+    spinRaf=requestAnimationFrame(step);
+  }else if(spinRaf)cancelAnimationFrame(spinRaf);
+});
+
+/* ---- 控件绑定 ---- */
+el("bldTpls").innerHTML=TPLS.map(function(t){
+  return '<button type="button" class="opt'+(t.id===B.tpl?" on":"")+'" data-tpl="'+t.id+'">'+t.name+"</button>";
+}).join("");
+el("bldTpls").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-tpl]"):null;if(!b)return;
+  var t=TPLS.filter(function(x){return x.id===b.getAttribute("data-tpl")})[0];if(!t)return;
+  B.tpl=t.id;B.pid=t.pid;B.W=t.W;B.D=t.D;B.H=t.H;B.shelf=t.shelf;
+  B.panel=t.panel;B.caster=t.caster;B.leveling=t.leveling;
+  syncControls();renderBld();
+  toast("已载入模板："+t.name+"，改尺寸和规格即可拼自己的框架");
+});
+var sel=el("bldProfile");
+["欧标","国标"].forEach(function(std){
+  var og=document.createElement("optgroup");og.label=std;
+  PROFILES.filter(function(p){return p.std===std}).forEach(function(p){
+    var o=document.createElement("option");o.value=p.id;
+    o.textContent=std+" "+p.sec+"（"+p.w+"×"+p.h+"mm · 槽宽"+p.slot+" · "+money(p.price)+"/米）";
+    og.appendChild(o);
+  });
+  sel.appendChild(og);
+});
+sel.addEventListener("change",function(){B.pid=sel.value;B.tpl="custom";syncTplChips();renderBld()});
+function syncTplChips(){
+  Array.prototype.forEach.call(el("bldTpls").querySelectorAll("[data-tpl]"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-tpl")===B.tpl);
+  });
+}
+function renderSurfs(){
+  el("bldSurfs").innerHTML=["阳极氧化·银白","喷砂氧化","黑色氧化"].map(function(name){
+    return '<button type="button" class="opt'+(B.surf===name?" on":"")+'" data-bsurf="'+esc(name)+'">'+esc(name)+"</button>";
+  }).join("");
+}
+el("bldSurfs").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-bsurf]"):null;if(!b)return;
+  B.surf=b.getAttribute("data-bsurf");renderSurfs();renderBld();
+});
+[["W",300,4000],["D",300,3000],["H",300,4000]].forEach(function(cfg){
+  var k=cfg[0],num=el("bld"+k),range=el("bld"+k+"r");
+  num.addEventListener("input",function(){B[k]=clamp(num.value,cfg[1],cfg[2],B[k]);range.value=Math.min(+range.max,B[k]);renderBld()});
+  num.addEventListener("change",function(){num.value=B[k]});
+  range.addEventListener("input",function(){B[k]=+range.value;num.value=B[k];renderBld()});
+});
+function setShelf(v){B.shelf=clamp(v,0,5,0);el("bldShelf").value=B.shelf;renderBld()}
+el("bldShelf").addEventListener("input",function(){setShelf(this.value)});
+el("bldShelfMinus").addEventListener("click",function(){setShelf(B.shelf-1)});
+el("bldShelfPlus").addEventListener("click",function(){setShelf(B.shelf+1)});
+[["bldCorner","corner"],["bldPanel","panel"],["bldCaster","caster"],["bldLeveling","leveling"],["bldEndcap","endcap"]]
+.forEach(function(pair){
+  el(pair[0]).addEventListener("change",function(){
+    B[pair[1]]=this.checked;
+    /* 脚轮与调节脚互斥：同一支脚只能装一种 */
+    if(pair[1]==="caster"&&this.checked){B.leveling=false;el("bldLeveling").checked=false}
+    if(pair[1]==="leveling"&&this.checked){B.caster=false;el("bldCaster").checked=false}
+    renderBld();
+  });
+});
+el("bldLoad").addEventListener("input",function(){B.load=clamp(this.value,0,5000,0);renderBld()});
+function setQty(v){B.qty=clamp(v,1,999,1);el("bldQty").value=B.qty;renderBld()}
+el("bldQty").addEventListener("input",function(){setQty(this.value)});
+el("bldQtyMinus").addEventListener("click",function(){setQty(B.qty-1)});
+el("bldQtyPlus").addEventListener("click",function(){setQty(B.qty+1)});
+function syncControls(){
+  syncTplChips();sel.value=B.pid;renderSurfs();
+  ["W","D","H"].forEach(function(k){el("bld"+k).value=B[k];el("bld"+k+"r").value=Math.min(+el("bld"+k+"r").max,B[k])});
+  el("bldShelf").value=B.shelf;
+  el("bldCorner").checked=B.corner;el("bldPanel").checked=B.panel;
+  el("bldCaster").checked=B.caster;el("bldLeveling").checked=B.leveling;el("bldEndcap").checked=B.endcap;
+}
+
+/* ---- 加入询价 / 导出 ---- */
+function summaryText(v){
+  var lines=["【泰适三维拼装清单】"+tplName()+" "+B.W+"×"+B.D+"×"+B.H+"mm",
+    "型材："+v.p.std+" "+v.p.sec+" · "+B.surf+" · 共 "+v.m.members.length+" 支 / "+(v.totalLen/1000).toFixed(2)+" 米",
+    "下料："+v.cutList.map(function(g){return g.len+"mm×"+g.n+"支"}).join("、")];
+  if(B.corner)lines.push("角码连接件 ×"+v.cornerN+" 套");
+  if(v.panelArea>0)lines.push("围板/层板 "+v.panelArea.toFixed(2)+" m²");
+  if(B.caster)lines.push("脚轮 ×4");if(B.leveling)lines.push("调节脚 ×4");if(B.endcap)lines.push("端盖 ×4");
+  lines.push("单套重约 "+v.weight.toFixed(1)+"kg · 承重校核 "+B.load+"kg δ≈"+v.delta.toFixed(2)+"mm（L/"+v.ratio+"）");
+  lines.push("套数 "+B.qty+" 套 · 参考总价 "+money(v.total)+"（正式报价以询价确认为准）");
+  return lines.join("\n");
+}
+function addToBasket(){
+  var v=calcBld();
+  basket.push({
+    title:"三维拼装·"+tplName()+" "+v.p.std+v.p.sec+" × "+B.qty+" 套",
+    detail:B.W+"×"+B.D+"×"+B.H+"mm · "+B.surf+" · 型材 "+v.m.members.length+" 支（下料 "+
+      v.cutList.map(function(g){return g.len+"×"+g.n}).join("、")+"）"+
+      (B.corner?" · 角码×"+v.cornerN:"")+(v.panelArea>0?" · 板材"+v.panelArea.toFixed(2)+"m²":"")+
+      (B.caster?" · 脚轮×4":"")+(B.leveling?" · 调节脚×4":"")+(B.endcap?" · 端盖×4":"")+
+      " · 单套重约 "+v.weight.toFixed(1)+"kg · 单套参考 "+money(v.unit),
+    qty:B.qty,total:v.total
+  });
+  renderBasket();
+  toast("已加入询价篮："+tplName()+" × "+B.qty+" 套");
+}
+el("bldAdd").addEventListener("click",addToBasket);
+el("bldInquiry").addEventListener("click",function(){
+  addToBasket();gotoSel("#inquiry");
+  toast("框架已带入询价篮，填好联系方式即可生成询价单");
+});
+el("bldCsv").addEventListener("click",function(){
+  var v=calcBld();
+  var csv="﻿物料,规格/长度,数量,参考单价,参考小计\n"+bomRows(v).map(function(r){
+    return [r.name,r.spec,r.n,r.price,r.sub].map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",");
+  }).join("\n")+"\n单套参考合计,,,,"+money(v.unit)+"\n套数,"+B.qty+" 套,,,参考总价 "+money(v.total)+"\n";
+  download("泰适三维拼装_下料清单_"+tplName()+"_"+B.W+"x"+B.D+"x"+B.H+".csv",csv,"text/csv;charset=utf-8");
+  toast("下料清单 CSV 已下载，可随询价单一起发给我们");
+});
+el("bldCopy").addEventListener("click",function(){
+  var text=summaryText(calcBld());
+  function done(){toast("拼装清单已复制，可粘贴发给我们询价")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done()}catch(e){toast("复制失败，请用下载下料清单")}
+    ta.remove();
+  }
+});
+
+/* 视图切到本页 / 窗口变化时重绘（隐藏时 canvas 宽度为 0） */
+if("ResizeObserver" in window)new ResizeObserver(function(){drawBld()}).observe(canvas.parentElement);
+window.addEventListener("resize",function(){drawBld()});
+syncControls();renderBld();
 })();
 </script>
 </body>
