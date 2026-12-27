@@ -6004,8 +6004,8 @@ function slotCount(L,series){
   return clamp(Math.round(L/pitch),1,4);
 }
 function profileOutline(p,detail){
-  var w=p.w,h=p.h,ch=Math.min(2.2,Math.min(w,h)*0.055);
-  var o=p.slot,inner=o*1.78,depth=Math.min(w,h)*0.30,lip=depth*0.42;
+  var w=p.w,h=p.h,ch=Math.min(2.4,Math.min(w,h)*0.06);
+  var o=p.slot,inner=o*1.45,depth=Math.min(Math.min(w,h)*0.28,o*1.5),lip=depth*0.42;
   var faces=[
     {c:[0,h/2],t:[1,0],n:[0,-1],L:w},
     {c:[w/2,0],t:[0,-1],n:[-1,0],L:h},
@@ -6020,9 +6020,10 @@ function profileOutline(p,detail){
       var n=slotCount(f.L,p.series);
       for(var i=0;i<n;i++){
         var c=-f.L/2+f.L*(i+0.5)/n;
-        P(c-o/2,0,"lip");P(c-o/2,lip,"lip");P(c-inner/2,lip,"groove");
-        P(c-inner/2,depth,"groove");P(c+inner/2,depth,"groove");
-        P(c+inner/2,lip,"lip");P(c+o/2,lip,"lip");P(c+o/2,0,"face");
+        P(c-o/2,0,"lip");P(c-o/2,lip*0.55,"lip");P(c-inner/2,lip,"groove");
+        P(c-inner/2,depth,"groove");P(c-2.2,depth,"groove");P(c,depth+1.6,"groove");
+        P(c+2.2,depth,"groove");P(c+inner/2,depth,"groove");P(c+inner/2,lip,"groove");
+        P(c+o/2,lip*0.55,"lip");P(c+o/2,0,"face");
       }
     }
     P(f.L/2-ch,0,"corner");
@@ -8125,8 +8126,8 @@ function slotCount(L,series){
   return clamp(Math.round(L/pitch),1,4);
 }
 function profileOutline(p,detail){
-  var w=p.w,h=p.h,ch=Math.min(2.2,Math.min(w,h)*0.055);
-  var o=p.slot,inner=o*1.78,depth=Math.min(w,h)*0.30,lip=depth*0.42;
+  var w=p.w,h=p.h,ch=Math.min(2.4,Math.min(w,h)*0.06);
+  var o=p.slot,inner=o*1.45,depth=Math.min(Math.min(w,h)*0.28,o*1.5),lip=depth*0.42;
   var faces=[
     {c:[0,h/2],t:[1,0],n:[0,-1],L:w},{c:[w/2,0],t:[0,-1],n:[-1,0],L:h},
     {c:[0,-h/2],t:[-1,0],n:[0,1],L:w},{c:[-w/2,0],t:[0,1],n:[1,0],L:h}];
@@ -8138,9 +8139,10 @@ function profileOutline(p,detail){
       var n=slotCount(f.L,p.series);
       for(var i=0;i<n;i++){
         var c=-f.L/2+f.L*(i+0.5)/n;
-        P(c-o/2,0,"lip");P(c-o/2,lip,"lip");P(c-inner/2,lip,"groove");
-        P(c-inner/2,depth,"groove");P(c+inner/2,depth,"groove");
-        P(c+inner/2,lip,"lip");P(c+o/2,lip,"lip");P(c+o/2,0,"face");
+        P(c-o/2,0,"lip");P(c-o/2,lip*0.55,"lip");P(c-inner/2,lip,"groove");
+        P(c-inner/2,depth,"groove");P(c-2.2,depth,"groove");P(c,depth+1.6,"groove");
+        P(c+2.2,depth,"groove");P(c+inner/2,depth,"groove");P(c+inner/2,lip,"groove");
+        P(c+o/2,lip*0.55,"lip");P(c+o/2,0,"face");
       }
     }
     P(f.L/2-ch,0,"corner");
@@ -8233,7 +8235,12 @@ function buildFaces(explode){
       var boardCol=p.orient==="flat"?[196,164,120]:[150,190,225];
       var alpha=p.orient==="flat"?1:(F.opt.xray?0.42:0.92);
       var e3={selId:p.id,alpha:alpha};
-      if(p.orient==="flat")box(faces,c[0],c[1],c[2],p.dimA,p.thick,p.dimB,boardCol,"panel",e3);
+      if(p.orient==="flat"){box(faces,c[0],c[1],c[2],p.dimA,p.thick,p.dimB,boardCol,"panel",e3);
+        box(faces,c[0],c[1],c[2]-p.dimB/2+3,p.dimA,p.thick+2,6,[150,116,80],"panel",e3);
+        box(faces,c[0],c[1],c[2]+p.dimB/2-3,p.dimA,p.thick+2,6,[150,116,80],"panel",e3);
+        [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(sg){
+          cylinder(faces,[c[0]+sg[0]*(p.dimA/2-42),c[1]+p.thick/2+2,c[2]+sg[1]*(p.dimB/2-42)],
+            [0,1,0],7,5,[96,112,128],12,"acc",ex2)});}
       else if(p.orient==="front")box(faces,c[0],c[1],c[2],p.dimA,p.dimB,p.thick,boardCol,"panel",e3);
       else box(faces,c[0],c[1],c[2],p.thick,p.dimB,p.dimA,boardCol,"panel",e3);
     }else if(p.type==="door"){
@@ -8416,6 +8423,8 @@ function buildFaces(explode){
       var s=Math.min(pr.w*1.15,58);
       box(faces,c[0],c[1],c[2],s,s*0.92,8,[168,180,194],"acc",{});
       box(faces,c[0],c[1],c[2],8,s*0.92,s,[150,164,180],"acc",{});
+      cylinder(faces,[c[0]+s*0.28,c[1],c[2]+8],[0,0,1],Math.max(6,pr.w*0.17),11,[70,84,100],6,"acc",{});
+      cylinder(faces,[c[0]+8,c[1],c[2]+s*0.28],[1,0,0],Math.max(6,pr.w*0.17),11,[70,84,100],6,"acc",{});
     });
   }
   if(F.autoCap&&F.opt.acc){
@@ -8543,10 +8552,42 @@ function drawFree(){
     pts.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1])});
     ctx.closePath();
     ctx.globalAlpha=f.alpha!=null?f.alpha:1;
-    var fr=Math.round(clamp(base[0]*k+255*spec,0,255)),fg=Math.round(clamp(base[1]*k+255*spec,0,255)),fb=Math.round(clamp(base[2]*k+255*spec,0,255));
-    fr=Math.round(fr+(16-fr)*fog);fg=Math.round(fg+(30-fg)*fog);fb=Math.round(fb+(46-fb)*fog);
-    ctx.fillStyle="rgb("+fr+","+fg+","+fb+")";
+    function shadeRgb(kk,sp2){
+      var r1=Math.round(clamp(base[0]*kk+255*sp2,0,255)),
+          g1=Math.round(clamp(base[1]*kk+255*sp2,0,255)),
+          b1=Math.round(clamp(base[2]*kk+255*sp2,0,255));
+      r1=Math.round(r1+(16-r1)*fog);g1=Math.round(g1+(30-g1)*fog);b1=Math.round(b1+(46-b1)*fog);
+      return "rgb("+r1+","+g1+","+b1+")";}
+    var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+    pts.forEach(function(p2){mnx=Math.min(mnx,p2[0]);mxx=Math.max(mxx,p2[0]);
+      mny=Math.min(mny,p2[1]);mxy=Math.max(mxy,p2[1])});
+    var fArea=(mxx-mnx)*(mxy-mny);
+    if(fArea>2600&&f.edge!=="groove"&&f.kind!=="panel"){
+      var grd=ctx.createLinearGradient(0,mny,0,mxy);
+      grd.addColorStop(0,shadeRgb(k*1.10,spec));
+      grd.addColorStop(0.55,shadeRgb(k,spec*0.55));
+      grd.addColorStop(1,shadeRgb(k*0.82,spec*0.15));
+      ctx.fillStyle=grd;
+    }else ctx.fillStyle=shadeRgb(k,spec);
     ctx.fill();ctx.globalAlpha=1;
+    if(spec>0.05&&fArea>900&&f.kind!=="panel"&&f.edge!=="groove"&&f.edge!=="lip"){
+      var li=0,ll=-1;
+      for(var ei=0;ei<pts.length;ei++){var ej=(ei+1)%pts.length;
+        var ed=Math.hypot(pts[ej][0]-pts[ei][0],pts[ej][1]-pts[ei][1]);
+        if(ed>ll){ll=ed;li=ei}}
+      var pa=pts[li],pb=pts[(li+1)%pts.length];
+      var lg=ctx.createLinearGradient(pa[0],pa[1],pb[0],pb[1]);
+      lg.addColorStop(0,"rgba(255,255,255,0)");
+      lg.addColorStop(0.45,"rgba(255,255,255,"+Math.min(0.32,spec*0.62).toFixed(3)+")");
+      lg.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.save();ctx.beginPath();
+      pts.forEach(function(p2,i2){if(i2===0)ctx.moveTo(p2[0],p2[1]);else ctx.lineTo(p2[0],p2[1])});
+      ctx.closePath();ctx.clip();ctx.fillStyle=lg;
+      ctx.fillRect(mnx,mny,mxx-mnx,mxy-mny);ctx.restore();
+      ctx.beginPath();
+      pts.forEach(function(p2,i2){if(i2===0)ctx.moveTo(p2[0],p2[1]);else ctx.lineTo(p2[0],p2[1])});
+      ctx.closePath();
+    }
     if(F.sel&&f.selId===F.sel){
       ctx.save();ctx.shadowColor="rgba(255,106,0,.9)";ctx.shadowBlur=12;
       ctx.strokeStyle="#ff6a00";ctx.lineWidth=2;ctx.stroke();ctx.restore();
@@ -8645,6 +8686,17 @@ function drawFree(){
     dimLine(ctx,pr,[bb.min[0]-off,0,bb.min[2]],[bb.min[0]-off,bb.max[1],bb.min[2]],
       "高 "+Math.round(bb.max[1])+" mm",0);
   }
+  /* 选中零件尺寸线：沿杆长标注下料长度 mm */
+  var selP=selPart();
+  if(selP&&(selP.type==="bar"||selP.type==="brace")&&!F.dragging){
+    var eps2=endpoints(selP);
+    var lift=selP.type==="bar"?(profileById(selP.pid).h/2+46):64;
+    dimLine(ctx,pr,[eps2[0][0],eps2[0][1]+lift,eps2[0][2]],
+      [eps2[1][0],eps2[1][1]+lift,eps2[1][2]],
+      partTitle(selP)+" · 长 "+Math.round(selP.type==="bar"?selP.len:braceLen(selP))+" mm",-14);
+    extLineFree(ctx,pr,eps2[0],[eps2[0][0],eps2[0][1]+lift+22,eps2[0][2]]);
+    extLineFree(ctx,pr,eps2[1],[eps2[1][0],eps2[1][1]+lift+22,eps2[1][2]]);
+  }
   /* 承重仿真箭头 */
   if(F.opt.sim&&v.beam){
     var beam=v.beam,eps=endpoints(beam);
@@ -8690,6 +8742,11 @@ function drawFree(){
           "点任意零件选中它，再改规格/长度/位置<br>")+
       "按住零件拖动移动 · 靠近自动吸附 · 拖空白旋转";
   }
+}
+function extLineFree(ctx,pr,p1,p2){
+  var a=pr.P(p1[0],p1[1],p1[2]),b=pr.P(p2[0],p2[1],p2[2]);
+  ctx.strokeStyle="rgba(255,150,70,.55)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
 }
 function dimLine(ctx,pr,p1,p2,text,offY,t){
   var a=pr.P(p1[0],p1[1],p1[2]),b=pr.P(p2[0],p2[1],p2[2]);
@@ -11919,17 +11976,65 @@ function money3(n){return "¥"+Math.round(n).toLocaleString("zh-CN")}
 
 /* ---------- 基础构件 ---------- */
 function B(list,c,s,col,o){o=o||{};list.push({c:c,s:s,col:col||ALU,alpha:o.alpha,rot:o.rot,cyl:o.cyl,
-  tag:o.tag,mode:o.mode,price:o.price});return list}
+  tag:o.tag,mode:o.mode,price:o.price,prof:o.prof,mat:o.mat});return list}
 var SLOT=[96,112,130];
-function barX(l,x1,x2,y,z,t,col,tag,price){B(l,[(x1+x2)/2,y,z],[Math.abs(x2-x1),t,t],col||ALU,{tag:tag,mode:"m",price:price});
-  if(t>=24&&Math.abs(x2-x1)>t*1.6){B(l,[(x1+x2)/2,y,z-t/2-1],[Math.abs(x2-x1)-6,t*0.3,2],SLOT,{alpha:0.85});
-  B(l,[(x1+x2)/2,y+t/2+1,z],[Math.abs(x2-x1)-6,2,t*0.3],SLOT,{alpha:0.7});}return l}
-function barZ(l,x,y,z1,z2,t,col,tag,price){B(l,[x,y,(z1+z2)/2],[t,t,Math.abs(z2-z1)],col||ALU,{tag:tag,mode:"m",price:price});
-  if(t>=24&&Math.abs(z2-z1)>t*1.6){B(l,[x-t/2-1,y,(z1+z2)/2],[2,t*0.3,Math.abs(z2-z1)-6],SLOT,{alpha:0.85});
-  B(l,[x,y+t/2+1,(z1+z2)/2],[t*0.3,2,Math.abs(z2-z1)-6],SLOT,{alpha:0.7});}return l}
-function barY(l,x,y1,y2,z,t,col,tag,price){B(l,[x,(y1+y2)/2,z],[t,Math.abs(y2-y1),t],col||ALU,{tag:tag,mode:"m",price:price});
-  if(t>=24&&Math.abs(y2-y1)>t*1.6){B(l,[x,(y1+y2)/2,z-t/2-1],[t*0.3,Math.abs(y2-y1)-6,2],SLOT,{alpha:0.85});
-  B(l,[x-t/2-1,(y1+y2)/2,z],[2,Math.abs(y2-y1)-6,t*0.3],SLOT,{alpha:0.7});}return l}
+/* 型材杆件：渲染时按真实截面拉伸（T 槽槽口/唇边/内腔/中心孔，槽宽随规格） */
+function barX(l,x1,x2,y,z,t,col,tag,price){B(l,[(x1+x2)/2,y,z],[Math.abs(x2-x1),t,t],col||ALU,
+  {tag:tag,mode:"m",price:price,prof:t>=20?t:0,mat:"alu"});return l}
+function barZ(l,x,y,z1,z2,t,col,tag,price){B(l,[x,y,(z1+z2)/2],[t,t,Math.abs(z2-z1)],col||ALU,
+  {tag:tag,mode:"m",price:price,prof:t>=20?t:0,mat:"alu"});return l}
+function barY(l,x,y1,y2,z,t,col,tag,price){B(l,[x,(y1+y2)/2,z],[t,Math.abs(y2-y1),t],col||ALU,
+  {tag:tag,mode:"m",price:price,prof:t>=20?t:0,mat:"alu"});return l}
+/* ---- 毫米级配件构件（尺寸按常用实物：角码/螺栓/脚轮/调节脚/合页/拉手） ---- */
+var STEEL=[150,164,180],STEEL_D=[96,112,128],BOLT=[70,84,100],RUBBER=[38,44,52];
+function boltHex(l,x,y,z,axis,r){B(l,[x,y,z],[r*2,r*2,r*2],BOLT,{cyl:axis,mat:"steel"});return l}
+function cornerBracket(l,x,y,z,t,sx,sz,priced){
+  var bl=Math.min(t*1.7,88),bh=Math.min(t*0.95,58),th=7;
+  B(l,[x+sx*(t/2+bl/2-4),y,z+sz*(t/2+th/2-2)],[bl,bh,th],STEEL,
+    {tag:priced?"角码（含螺栓螺母）":null,mode:"each",price:priced?(t<=30?3.5:(t<=45?5:8)):0,mat:"steel"});
+  B(l,[x+sx*(t/2+th/2-2),y,z+sz*(t/2+bl/2-4)],[th,bh,bl],[138,152,170],{mat:"steel"});
+  boltHex(l,x+sx*(t/2+bl*0.62),y,z+sz*(t/2+th+3),"z",Math.max(6,t*0.17));
+  boltHex(l,x+sx*(t/2+th+3),y,z+sz*(t/2+bl*0.62),"x",Math.max(6,t*0.17));
+  return l}
+function endCapTop(l,x,y,z,t,priced){B(l,[x,y+4,z],[t*0.96,9,t*0.96],[34,40,48],
+  {tag:priced?"型材端盖":null,mode:"each",price:priced?2:0,mat:"rubber"});
+  B(l,[x,y+10,z],[t*0.7,4,t*0.7],[52,60,70],{mat:"rubber"});return l}
+function casterUnit(l,x,z,priced,brake){
+  B(l,[x,92,z],[84,10,84],STEEL_D,{tag:priced?"脚轮（带刹车）":null,mode:"each",price:priced?28:0,mat:"steel"});
+  [[-32,-32],[32,-32],[-32,32],[32,32]].forEach(function(o){boltHex(l,x+o[0],99,z+o[1],"y",6)});
+  B(l,[x,78,z],[34,20,34],STEEL_D,{cyl:"y",mat:"steel"});
+  [-17,17].forEach(function(dx){B(l,[x+dx,44,z+10],[7,62,66],STEEL,{mat:"steel"})});
+  B(l,[x,34,z+10],[27,68,68],RUBBER,{cyl:"x",mat:"rubber"});
+  B(l,[x,34,z+10],[31,30,30],STEEL,{cyl:"x",mat:"steel"});
+  boltHex(l,x-19,34,z+10,"x",8);boltHex(l,x+19,34,z+10,"x",8);
+  if(brake!==false)B(l,[x,72,z+42],[34,8,40],ORANGE,{rot:[0.35,0,0],mat:"paint"});
+  return l}
+function levelFoot(l,x,z,priced){
+  B(l,[x,40,z],[15,30,15],STEEL,{cyl:"y",tag:priced?"调节脚":null,mode:"each",price:priced?12:0,mat:"steel"});
+  B(l,[x,28,z],[30,13,30],STEEL_D,{cyl:"y",mat:"steel"});
+  B(l,[x,13,z],[54,16,54],RUBBER,{cyl:"y",mat:"rubber"});
+  B(l,[x,4,z],[58,8,58],[24,30,38],{cyl:"y",mat:"rubber"});
+  return l}
+function hingeUnit(l,x,y,z,priced){
+  B(l,[x-17,y,z],[28,64,7],STEEL,{tag:priced?"合页铰链":null,mode:"each",price:priced?12:0,mat:"steel"});
+  B(l,[x+17,y,z],[28,64,7],[138,152,170],{mat:"steel"});
+  B(l,[x,y,z-5],[18,72,18],STEEL_D,{cyl:"y",mat:"steel"});
+  [-17,17].forEach(function(dx){[-19,19].forEach(function(dy){boltHex(l,x+dx,y+dy,z-5,"z",5)})});
+  return l}
+function handleUnit(l,x,y,z,vertical,priced){
+  var off=64;
+  [-off,off].forEach(function(d){
+    if(vertical){B(l,[x,y+d,z+16],[22,24,20],DARK,{mat:"paint"});
+      B(l,[x,y+d,z+2],[17,17,26],DARK,{cyl:"z",mat:"paint"})}
+    else{B(l,[x+d,y,z+16],[24,22,20],DARK,{mat:"paint"});
+      B(l,[x+d,y,z+2],[17,17,26],DARK,{cyl:"z",mat:"paint"})}});
+  if(vertical)B(l,[x,y,z-12],[21,off*2+24,21],DARK,{cyl:"y",tag:priced?"拉手":null,mode:"each",price:priced?15:0,mat:"paint"});
+  else B(l,[x,y,z-12],[off*2+24,21,21],DARK,{cyl:"x",tag:priced?"拉手":null,mode:"each",price:priced?15:0,mat:"paint"});
+  return l}
+function boardEdge(l,cx,y,cz,w,d,th,col){
+  B(l,[cx,y,cz-d/2+3],[w,th+2,6],col||[168,132,92],{mat:"board"});
+  B(l,[cx,y,cz+d/2-3],[w,th+2,6],col||[168,132,92],{mat:"board"});
+  return l}
 var PPRICE={20:9,25:13,30:16,40:34,50:55,60:79,80:136}; /* 与站内型材参考米价表一致 */
 function profTag(t){return "铝型材 "+t+"×"+t+" 欧标"}
 function frame(l,W,D,H,t,o){
@@ -11937,8 +12042,9 @@ function frame(l,W,D,H,t,o){
   var xs=[t/2,W-t/2].concat(o.dividers||[]);
   xs.forEach(function(x){[t/2,D-t/2].forEach(function(z){
     barY(l,x,foot,H,z,t,null,tag,pr);
-    if(o.caster)B(l,[x,48,z],[64,96,64],DARK,{tag:"脚轮（带刹车）",mode:"each",price:28});
-    else if(o.leveling!==false)B(l,[x,27,z],[44,54,44],DARK,{tag:"调节脚",mode:"each",price:12});
+    endCapTop(l,x,H,z,t,true);
+    if(o.caster)casterUnit(l,x,z,true);
+    else if(o.leveling!==false)levelFoot(l,x,z,true);
   })});
   var levels=[foot+t/2],i,n=o.shelves||0;
   for(i=1;i<=n;i++)levels.push(foot+(H-foot)*i/(n+1));
@@ -11946,30 +12052,65 @@ function frame(l,W,D,H,t,o){
   levels.forEach(function(y){
     barX(l,t,W-t,y,t/2,t,null,tag,pr);barX(l,t,W-t,y,D-t/2,t,null,tag,pr);
     xs.forEach(function(x){barZ(l,x,y,t,D-t,t,null,tag,pr)});
+    /* 每个节点角码 + 双螺栓（朝框架内侧） */
+    xs.forEach(function(x){[t/2,D-t/2].forEach(function(z){
+      cornerBracket(l,x,y,z,t,x<W/2?1:-1,z<D/2?1:-1,true);
+    })});
   });
-  if(o.boards!==false)for(i=1;i<levels.length-1;i++)
-    B(l,[W/2,levels[i]+t/2+9,D/2],[W-2*t,18,D-2*t],BOARD,{tag:"层板（铝塑/塑钢板）",mode:"m2",price:160});
-  if(o.top)B(l,[W/2,H+9,D/2],[W,18,D],WOOD,{tag:"台面板",mode:"m2",price:220});
+  if(o.boards!==false)for(i=1;i<levels.length-1;i++){
+    B(l,[W/2,levels[i]+t/2+9,D/2],[W-2*t,18,D-2*t],BOARD,{tag:"层板（铝塑/塑钢板）",mode:"m2",price:160,mat:"board"});
+    boardEdge(l,W/2,levels[i]+t/2+9,D/2,W-2*t,D-2*t,18);
+    [[t+26,t+26],[W-t-26,t+26],[t+26,D-t-26],[W-t-26,D-t-26]].forEach(function(c){
+      B(l,[c[0],levels[i]+t/2-8,c[1]],[44,16,44],STEEL_D,{mat:"steel"})});
+  }
+  if(o.top){B(l,[W/2,H+12,D/2],[W,24,D],WOOD,{tag:"台面板",mode:"m2",price:220,mat:"board"});
+    boardEdge(l,W/2,H+12,D/2,W,D,24,[150,108,72]);
+    [[70,70],[W-70,70],[70,D-70],[W-70,D-70],[W/2,70],[W/2,D-70]].forEach(function(c){
+      B(l,[c[0],H+25,c[1]],[15,3,15],[90,70,50],{cyl:"y",mat:"steel"})});}
   if(o.panel||o.mesh){
     var col=o.mesh?MESH:PANEL,al=o.mesh?0.34:0.5,pt=o.mesh?"防护网板":"围板（透明/铝塑板）",pp=o.mesh?95:160;
-    B(l,[W/2,foot+(H-foot)/2,D-t-4],[W-2*t,H-foot-2*t,7],col,{alpha:al,tag:pt,mode:"m2",price:pp});
-    B(l,[t+4,foot+(H-foot)/2,D/2],[7,H-foot-2*t,D-2*t],col,{alpha:al,tag:pt,mode:"m2",price:pp});
-    B(l,[W-t-4,foot+(H-foot)/2,D/2],[7,H-foot-2*t,D-2*t],col,{alpha:al,tag:pt,mode:"m2",price:pp});
+    B(l,[W/2,foot+(H-foot)/2,D-t-4],[W-2*t,H-foot-2*t,7],col,{alpha:al,tag:pt,mode:"m2",price:pp,mat:"glass"});
+    B(l,[t+4,foot+(H-foot)/2,D/2],[7,H-foot-2*t,D-2*t],col,{alpha:al,tag:pt,mode:"m2",price:pp,mat:"glass"});
+    B(l,[W-t-4,foot+(H-foot)/2,D/2],[7,H-foot-2*t,D-2*t],col,{alpha:al,tag:pt,mode:"m2",price:pp,mat:"glass"});
+    /* 面板固定夹：沿背板上下边每约 420 mm 一只 */
+    if(!o.mesh){for(var px=t+210;px<W-t-60;px+=420){
+      [foot+t+26,H-t-26].forEach(function(py){
+        B(l,[px,py,D-t-14],[40,40,14],STEEL_D,{tag:"面板固定夹",mode:"each",price:3,mat:"steel"});
+        boltHex(l,px,py,D-t-23,"z",6)});}}
     if(o.mesh){for(var gx=t+120;gx<W-t;gx+=120)barY(l,gx,foot+t,H-t,D-t-4,7,MESH,pt,0);
       for(var gy=foot+160;gy<H-t;gy+=160)barX(l,t,W-t,gy,D-t-4,7,MESH,pt,0)}
   }
-  if(o.door){var dn=o.door,dw=(W-2*t)/dn;
-    for(i=0;i<dn;i++){var cx=t+dw*(i+0.5);
-      B(l,[cx,foot+(H-foot)/2,-16],[dw-14,H-foot-2*t-8,26],PANEL,{alpha:0.55,tag:"门扇（型材框+面板）",mode:"each",price:210});
-      B(l,[cx+(i%2?-1:1)*(dw/2-52),foot+(H-foot)/2,-42],[16,150,16],DARK,{tag:"拉手",mode:"each",price:15});
+  if(o.door){var dn=o.door,dw=(W-2*t)/dn,dt=30,dtag=profTag(30);
+    for(i=0;i<dn;i++){var cx=t+dw*(i+0.5),cy=foot+(H-foot)/2,dh=H-foot-2*t-10;
+      /* 门扇 = 30×30 型材框（真截面）+ 内嵌面板 + 合页 + 拉手 + 磁力扣 */
+      barY(l,cx-dw/2+22,cy-dh/2,cy+dh/2,-18,dt,null,dtag,16);
+      barY(l,cx+dw/2-22,cy-dh/2,cy+dh/2,-18,dt,null,dtag,16);
+      barX(l,cx-dw/2+22,cx+dw/2-22,cy-dh/2+15,-18,dt,null,dtag,16);
+      barX(l,cx-dw/2+22,cx+dw/2-22,cy+dh/2-15,-18,dt,null,dtag,16);
+      barX(l,cx-dw/2+22,cx+dw/2-22,cy,-18,24,null,dtag,13);
+      B(l,[cx,cy,-18],[dw-74,dh-64,5],PANEL,{alpha:0.5,tag:"门扇面板（透明/铝塑板）",mode:"m2",price:160,mat:"glass"});
+      var hingeX=cx+(i%2?1:-1)*(dw/2-8);
+      [cy-dh/3,cy,cy+dh/3].forEach(function(hy){hingeUnit(l,hingeX,hy,-36,true)});
+      handleUnit(l,cx+(i%2?-1:1)*(dw/2-58),cy,-30,true,true);
+      B(l,[cx+(i%2?-1:1)*(dw/2-30),cy+dh/2-70,-34],[30,44,16],STEEL_D,
+        {tag:"磁力扣",mode:"each",price:8,mat:"steel"});
     }}
   if(o.brace){var bl=Math.hypot(W-2*t,H-foot-2*t),ang=Math.atan2(H-foot-2*t,W-2*t);
     B(l,[W/2,foot+(H-foot)/2,D-t/2],[bl,t*0.8,t*0.8],ALU_D,{rot:[0,0,ang],tag:tag,mode:"m",price:pr});
     B(l,[W/2,foot+(H-foot)/2,D-t/2],[bl,t*0.8,t*0.8],ALU_D,{rot:[0,0,-ang],tag:tag,mode:"m",price:pr});}
   return {foot:foot,levels:levels};
 }
-function rod(l,x1,x2,y,z,r,col){B(l,[(x1+x2)/2,y,z],[Math.abs(x2-x1),r*2,r*2],col||ALU_D,
-  {cyl:"x",tag:"挂衣杆/圆管",mode:"m",price:16})}
+function rod(l,x1,x2,y,z,r,col){B(l,[(x1+x2)/2,y,z],[Math.abs(x2-x1),r*2,r*2],col||[205,216,228],
+  {cyl:"x",tag:"挂衣杆/圆管",mode:"m",price:16,mat:"steel"});
+  [x1+8,x2-8].forEach(function(x){B(l,[x,y,z],[16,(r+13)*2,(r+13)*2],STEEL_D,{cyl:"x",mat:"steel"});
+    boltHex(l,x+(x<x2-20?-10:10),y+r+4,z,"x",5)});return l}
+function hanger(l,x,y,z,col){
+  B(l,[x,y+52,z],[9,64,9],STEEL_D,{cyl:"y",mat:"steel"});
+  B(l,[x,y+88,z],[9,30,9],STEEL_D,{cyl:"z",rot:[0.9,0,0],mat:"steel"});
+  B(l,[x-105,y-6,z],[225,11,11],[120,90,64],{rot:[0,0,0.24],mat:"board"});
+  B(l,[x+105,y-6,z],[225,11,11],[120,90,64],{rot:[0,0,-0.24],mat:"board"});
+  B(l,[x,y-34,z],[410,10,10],[120,90,64],{cyl:"x",mat:"board"});
+  return l}
 function boxOn(l,x,y,z,w,h,d,col,tag){B(l,[x,y+h/2,z],[w,h,d],col,{tag:tag||"置物箱（示意）",mode:"each",price:0,alpha:0.96})}
 
 /* ---------- DIY 产品目录 ---------- */
@@ -11977,28 +12118,60 @@ function wardrobeModel(W,D,H,doors){
   var l=[],t=50,tag=profTag(50),pr=PPRICE[50],foot=54,mid=W/2;
   [t/2,mid,W-t/2].forEach(function(x){[t/2,D-t/2].forEach(function(z){
     barY(l,x,foot,H,z,t,null,tag,pr);
-    B(l,[x,27,z],[46,54,46],DARK,{tag:"可调脚杯",mode:"each",price:12});
+    endCapTop(l,x,H,z,t,true);
+    levelFoot(l,x,z,true);
   })});
   [foot+t/2,H*0.52,H-t/2].forEach(function(y){[t/2,D-t/2].forEach(function(z){
     barX(l,t,mid-t/2,y,z,t,null,tag,pr);barX(l,mid+t/2,W-t,y,z,t,null,tag,pr);
-  })});
+  });
+  [t/2,mid,W-t/2].forEach(function(x){[t/2,D-t/2].forEach(function(z){
+    cornerBracket(l,x,y,z,t,x<mid?1:-1,z<D/2?1:-1,true)})});});
   [t/2,mid,W-t/2].forEach(function(x){[foot+t/2,H-t/2].forEach(function(y){
     barZ(l,x,y,t,D-t,t,null,tag,pr)})});
   [[t,mid],[mid,W-t]].forEach(function(seg){
-    B(l,[(seg[0]+seg[1])/2,H-t-26,D/2],[seg[1]-seg[0]-8,20,D-70],BOARD,{tag:"POM 塑钢承重板",mode:"m2",price:260});
+    B(l,[(seg[0]+seg[1])/2,H-t-26,D/2],[seg[1]-seg[0]-8,20,D-70],BOARD,{tag:"POM 塑钢承重板",mode:"m2",price:260,mat:"board"});
+    boardEdge(l,(seg[0]+seg[1])/2,H-t-26,D/2,seg[1]-seg[0]-8,D-70,20);
   });
-  B(l,[(t+mid)/2,H*0.30,D/2],[mid-t-8,18,D-80],BOARD,{tag:"POM 塑钢承重板",mode:"m2",price:260});
+  B(l,[(t+mid)/2,H*0.30,D/2],[mid-t-8,18,D-80],BOARD,{tag:"POM 塑钢承重板",mode:"m2",price:260,mat:"board"});
+  boardEdge(l,(t+mid)/2,H*0.30,D/2,mid-t-8,D-80,18);
+  /* 右下抽屉组：三抽屉面 + 缝隙 + 拉手 + 滑轨侧影 */
+  for(var di=0;di<3;di++){var dy=foot+150+di*215;
+    B(l,[(mid+W-t)/2,dy,26],[W-mid-2*t-26,196,22],[232,222,204],
+      {tag:"抽屉（带三节滑轨）",mode:"each",price:240,mat:"board"});
+    B(l,[(mid+W-t)/2,dy+84,13],[W-mid-2*t-60,10,6],[150,132,108],{mat:"board"});
+    handleUnit(l,(mid+W-t)/2,dy+52,6,false,true);
+    [mid+t/2+16,W-t-16].forEach(function(sx){
+      B(l,[sx,dy-70,D/2],[10,44,D-120],STEEL,{tag:"抽屉滑轨",mode:"each",price:18,mat:"steel"})});
+  }
+  /* 左下叠放区：整齐叠放的衣物垛 */
+  [[210,150,190],[240,205,170],[190,215,225]].forEach(function(c,i){
+    B(l,[(t+mid)/2,H*0.30+95+i*86,D/2],[mid-t-190,78,D-190],c,
+      {alpha:0.96,tag:"叠放衣物（示意，不计价）",mode:"each",price:0,mat:"cloth"});});
   B(l,[t+16,H/2,D/2],[12,H-foot-140,D-80],BOARD,{tag:"POM 承重侧板",mode:"m2",price:260});
   B(l,[W-t-16,H/2,D/2],[12,H-foot-140,D-80],BOARD,{tag:"POM 承重侧板",mode:"m2",price:260});
   rod(l,t+30,mid-30,H-t-120,D/2,14);rod(l,mid+30,W-t-30,H-t-120,D/2,14);
   var cols=[[120,160,210],[210,140,120],[140,190,150],[190,170,220]];
-  for(var i=0;i<7;i++){var gx=t+110+i*((W-2*t-220)/6);
-    B(l,[gx,H-t-120-330,D/2],[54,640,150],cols[i%4],{alpha:0.92,tag:"衣物（示意，不计价）",mode:"each",price:0});}
+  for(var i=0;i<7;i++){var gx=t+150+i*((W-2*t-300)/6),gl=560+(i%3)*90;
+    hanger(l,gx,H-t-120-84,D/2);
+    B(l,[gx,H-t-120-120-gl/2,D/2],[46,gl,300],cols[i%4],
+      {alpha:0.94,tag:"衣物（示意，不计价）",mode:"each",price:0,mat:"cloth"});
+    B(l,[gx,H-t-120-120-gl+16,D/2],[50,26,306],[0,0,0].map(function(_,k){return Math.round(cols[i%4][k]*0.82)}),
+      {alpha:0.94,mat:"cloth"});}
   barX(l,60,W-60,H-70,D-14,26,ALU_D,"上墙角铝 25×50×3",22);
-  if(doors!==false){var dw=(W-2*t)/2;
+  for(var wx=180;wx<W-80;wx+=360)boltHex(l,wx,H-70,D-30,"z",8);
+  if(doors!==false){var dw=(W-2*t)/2,cy=foot+(H-foot)/2,dh=H-foot-2*t-10,dtag=profTag(40);
     [0,1].forEach(function(i){var cx=t+dw*(i+0.5);
-      B(l,[cx,foot+(H-foot)/2,-20],[dw-16,H-foot-2*t-10,24],PANEL,{alpha:0.38,tag:"折叠/平开门扇（型材框+面板）",mode:"each",price:320});
-      B(l,[cx+(i?-1:1)*(dw/2-56),H*0.52,-46],[16,170,16],DARK,{tag:"拉手",mode:"each",price:15});
+      barY(l,cx-dw/2+26,cy-dh/2,cy+dh/2,-22,40,null,dtag,34);
+      barY(l,cx+dw/2-26,cy-dh/2,cy+dh/2,-22,40,null,dtag,34);
+      barX(l,cx-dw/2+26,cx+dw/2-26,cy-dh/2+20,-22,40,null,dtag,34);
+      barX(l,cx-dw/2+26,cx+dw/2-26,cy+dh/2-20,-22,40,null,dtag,34);
+      barX(l,cx-dw/2+26,cx+dw/2-26,cy,-22,30,null,profTag(30),16);
+      B(l,[cx,cy,-22],[dw-92,dh-84,5],PANEL,{alpha:0.34,tag:"门扇面板（透明/铝塑板）",mode:"m2",price:160,mat:"glass"});
+      var hx=cx+(i?1:-1)*(dw/2-6);
+      [cy-dh/3,cy,cy+dh/3].forEach(function(hy){hingeUnit(l,hx,hy,-44,true)});
+      handleUnit(l,cx+(i?-1:1)*(dw/2-66),cy,-34,true,true);
+      B(l,[cx+(i?-1:1)*(dw/2-36),cy+dh/2-80,-40],[32,48,18],STEEL_D,
+        {tag:"磁力扣",mode:"each",price:8,mat:"steel"});
     });}
   return l;
 }
@@ -12044,9 +12217,20 @@ var DIY_PRODUCTS=[
  {id:"desk",name:"电脑桌",cat:"家居",W:1400,D:700,H:750,preset:"desk",prof:"40×40 欧标",
   desc:"桌面+抽屉柜+主机位，线槽可藏线，高度按身高定制。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,40,{shelves:0,top:true});
-    B(l,[W-300,H-190,D/2],[480,300,D-90],BOARD,{tag:"抽屉柜",mode:"each",price:260});
-    B(l,[W*0.36,H+210,D-90],[620,380,40],DARK,{tag:"显示器（示意）",mode:"each",price:0});
-    B(l,[W*0.36,H+40,D-160],[520,26,190],WHITE,{tag:"键盘（示意）",mode:"each",price:0});return l}},
+    B(l,[W-300,H-190,D/2],[480,300,D-90],BOARD,{tag:"抽屉柜",mode:"each",price:260,mat:"board"});
+    [0,1].forEach(function(i){var dy=H-115-i*150;
+      B(l,[W-300,dy,26],[440,132,20],[238,228,210],{tag:"抽屉面",mode:"each",price:0,mat:"board"});
+      handleUnit(l,W-300,dy+34,8,false,true);});
+    B(l,[W*0.36,H+230,D-90],[640,400,36],DARK,{tag:"显示器（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W*0.36,H+230,D-112],[596,356,6],[70,150,220],{alpha:0.95,tag:"显示器画面（示意）",mode:"each",price:0,mat:"glass"});
+    B(l,[W*0.36,H+52,D-84],[90,90,60],DARK,{tag:"显示器支架（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W*0.36,H+24,D-110],[300,16,210],DARK,{tag:"显示器底座（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W*0.36,H+40,D-250],[540,24,190],WHITE,{tag:"键盘（示意）",mode:"each",price:0,mat:"paint"});
+    for(var kr=0;kr<4;kr++)for(var kc=0;kc<12;kc++)
+      B(l,[W*0.36-238+kc*43,H+55,D-310+kr*42],[34,7,32],[210,220,232],{mat:"paint"});
+    B(l,[W*0.72,H+36,D-250],[110,34,170],DARK,{tag:"鼠标（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W/2,H-90,D-60],[W-260,70,110],STEEL_D,{tag:"桌下理线槽",mode:"each",price:45,mat:"steel"});
+    return l}},
  {id:"coat",name:"衣帽架",cat:"家居",W:1000,D:450,H:1700,preset:"coat",prof:"30×30 欧标",
   desc:"挂衣杆+挂钩+底部鞋层+顶部置物，玄关卧室都适用。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,30,{shelves:1});
@@ -12075,24 +12259,63 @@ var DIY_PRODUCTS=[
   build:function(W,D,H){var l=[];frame(l,W,D,H,40,{shelves:1,brace:true});
     B(l,[W/2,H+235,D/2],[W-40,450,D-40],[150,205,235],{alpha:0.42,tag:"鱼缸（示意）",mode:"each",price:0});
     B(l,[W/2,H+190,D/2],[W-90,350,D-90],[70,150,200],{alpha:0.55,tag:"水体（示意）",mode:"each",price:0});
-    B(l,[W*0.3,H*0.34,D/2],[380,300,320],DARK,{tag:"过滤设备（示意）",mode:"each",price:0});return l}},
+    B(l,[W/2,H+466,D/2],[W-16,26,D-16],DARK,{tag:"鱼缸上沿框",mode:"each",price:0,mat:"paint"});
+    B(l,[W/2,H+512,D/2],[W-220,34,120],WHITE,{tag:"鱼缸灯架",mode:"each",price:0,mat:"paint"});
+    for(var ld=0;ld<10;ld++)B(l,[W/2-(W-320)/2+ld*(W-320)/9,H+492,D/2],[40,10,70],[255,244,200],{tag:"鱼缸 LED",mode:"each",price:0,mat:"glass"});
+    B(l,[W/2,H+36,D/2],[W-110,44,D-110],[196,178,140],{tag:"底砂（示意）",mode:"each",price:0,mat:"cloth"});
+    [[0.24,0.4],[0.72,0.62],[0.5,0.3]].forEach(function(fp){
+      B(l,[W*fp[0],H+180,D*fp[1]],[120,260,120],[70,170,110],{alpha:0.9,tag:"水草（示意）",mode:"each",price:0,mat:"cloth"})});
+    [[0.36,300,0.5],[0.58,380,0.42],[0.46,250,0.6]].forEach(function(fp,i){
+      B(l,[W*fp[0],H+fp[1],D*fp[2]],[130,44,30],[[255,150,60],[90,170,240],[240,90,90]][i],
+        {tag:"观赏鱼（示意）",mode:"each",price:0,mat:"cloth"});
+      B(l,[W*fp[0]-84,H+fp[1],D*fp[2]],[44,64,10],[[255,150,60],[90,170,240],[240,90,90]][i],{mat:"cloth"});});
+    B(l,[W*0.3,H*0.34,D/2],[380,300,320],DARK,{tag:"过滤设备（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W*0.3,H*0.34+80,D/2-166],[260,90,10],[70,150,220],{alpha:0.9,tag:"过滤器面板",mode:"each",price:0,mat:"glass"});
+    B(l,[W*0.72,H*0.34,D/2],[340,300,320],[238,242,246],{tag:"储水桶（示意）",mode:"each",price:0,mat:"paint"});
+    return l}},
  {id:"printer",name:"3D打印机架",cat:"休闲宠物",W:520,D:520,H:620,preset:"printer",prof:"20×20 欧标",
   desc:"封闭框架+门扇防尘保温，顶部料盘位，桌面级尺寸可放大。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,20,{shelves:0,panel:true,door:1});
     B(l,[W/2,150,D/2],[W-120,26,D-120],DARK,{tag:"打印平台（示意）",mode:"each",price:0});
     barX(l,30,W-30,H-110,D/2,36,ALU_D,profTag(20),9);
     B(l,[W/2,H-170,D/2],[90,80,90],ORANGE,{tag:"打印头（示意）",mode:"each",price:0});
-    B(l,[W/2,H+105,D/2],[230,230,90],YEL,{cyl:"z",tag:"料盘（示意）",mode:"each",price:0});return l}},
+    B(l,[W/2,H+105,D/2],[230,230,90],YEL,{cyl:"z",tag:"料盘（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W/2,H+105,D/2-52],[230,230,10],[196,150,60],{cyl:"z",tag:"料盘挡边",mode:"each",price:0,mat:"paint"});
+    B(l,[W/2,H+105,D/2],[74,74,150],STEEL_D,{cyl:"z",tag:"料盘轴",mode:"each",price:0,mat:"steel"});
+    for(var fh=0;fh<5;fh++)B(l,[W/2-70+fh*35,H+105,D/2+48],[16,150,8],[176,128,48],{mat:"paint"});
+    B(l,[W/2+90,H-40,D/2+40],[14,330,14],[240,240,240],{cyl:"y",rot:[0,0,0.35],tag:"送料管",mode:"each",price:0,mat:"rubber"});
+    for(var bg2=-3;bg2<=3;bg2++){
+      B(l,[W/2+bg2*(W-160)/6,166,D/2],[8,6,D-150],[90,104,122],{mat:"steel"});
+      B(l,[W/2,166,D/2+bg2*(D-160)/6],[W-150,6,8],[90,104,122],{mat:"steel"});}
+    B(l,[W/2,196,D/2],[150,54,150],ORANGE,{tag:"打印件（示意）",mode:"each",price:0,mat:"paint"});
+    return l}},
  {id:"shoe",name:"鞋柜",cat:"家居",W:900,D:350,H:1100,preset:"shoe",prof:"30×30 欧标",
   desc:"多层鞋架+双门防尘，玄关尺寸按墙面定制，透气孔可选。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,30,{shelves:3,panel:true,door:2});
-    for(var i=0;i<3;i++)B(l,[W*0.3,H*(0.24+0.24*i),D/2],[300,90,240],[210,120,90],{tag:"鞋（示意）",mode:"each",price:0});return l}},
+    var shoeCols=[[210,120,90],[90,130,200],[240,240,240],[60,64,72]];
+    for(var lv2=0;lv2<3;lv2++)for(var pr2=0;pr2<2;pr2++){
+      var sx=W*(0.26+0.44*pr2),sy=H*(0.20+0.24*lv2);
+      [-62,62].forEach(function(off){
+        B(l,[sx+off,sy+16,D/2],[104,32,262],[245,245,245],{tag:"鞋（示意）",mode:"each",price:0,mat:"cloth"});
+        B(l,[sx+off,sy+62,D/2+18],[96,62,216],shoeCols[(lv2+pr2)%4],{tag:"鞋（示意）",mode:"each",price:0,mat:"cloth"});
+        B(l,[sx+off,sy+84,D/2-52],[96,106,86],shoeCols[(lv2+pr2)%4],{mat:"cloth"});
+      });}
+    return l}},
  {id:"bookshelf",name:"书架",cat:"家居",W:1000,D:350,H:1800,preset:"bookshelf",prof:"30×30 欧标",
   desc:"五层书架层高可调，背板防尘，承重按整排书校核。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,30,{shelves:4,panel:true});
-    var cols=[[200,90,80],[80,130,200],[90,180,120],[230,180,80],[160,110,200]];
-    for(var lv=0;lv<4;lv++)for(var i=0;i<6;i++)
-      B(l,[110+i*(W-220)/5,H*(0.17+0.2*lv)+120,D/2],[52,240,220],cols[(lv+i)%5],{tag:"书籍（示意）",mode:"each",price:0});
+    var cols=[[200,90,80],[80,130,200],[90,180,120],[230,180,80],[160,110,200],[240,240,235]];
+    for(var lv=0;lv<4;lv++){var bx=96;
+      for(var i=0;i<13;i++){var bw=34+((lv*7+i*13)%4)*13,bh=216+((lv*5+i*11)%5)*17;
+        if(bx+bw>W-120)break;
+        B(l,[bx+bw/2,H*(0.145+0.2*lv)+bh/2,D/2],[bw-5,bh,224],cols[(lv+i)%6],
+          {tag:"书籍（示意）",mode:"each",price:0,mat:"cloth"});
+        B(l,[bx+bw/2,H*(0.145+0.2*lv)+bh-26,D/2-116],[bw-14,20,6],[245,240,225],{mat:"cloth"});
+        bx+=bw+4;}
+      B(l,[Math.min(bx+26,W-86),H*(0.145+0.2*lv)+92,D/2],[16,184,230],STEEL_D,
+        {tag:"书挡",mode:"each",price:18,mat:"steel"});}
+    B(l,[W*0.78,H+66,D/2],[130,132,130],[196,120,80],{tag:"花盆（示意）",mode:"each",price:0,mat:"board"});
+    B(l,[W*0.78,H+196,D/2],[210,150,210],GREEN,{tag:"绿植（示意）",mode:"each",price:0,mat:"cloth"});
     return l}},
  {id:"balcony",name:"阳台置物架",cat:"收纳",W:1200,D:400,H:1600,preset:"balcony",prof:"30×30 欧标",
   desc:"防锈表面处理+脚轮，清洁用品/工具/杂物分区收纳。",
@@ -12142,34 +12365,73 @@ var DIY_PRODUCTS=[
  {id:"toolwall",name:"工具墙",cat:"商用工业",W:1600,D:300,H:1800,preset:"toolwall",prof:"40×40 欧标",
   desc:"洞洞板工具墙+下层工作台面，车间5S定置管理。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,40,{shelves:1,panel:true});
-    B(l,[W/2,H*0.68,D-70],[W-120,H*0.52,16],[210,222,234],{tag:"洞洞挂板",mode:"m2",price:150});
+    B(l,[W/2,H*0.68,D-70],[W-120,H*0.52,16],[210,222,234],{tag:"洞洞挂板",mode:"m2",price:150,mat:"paint"});
+    for(var hx=130;hx<W-90;hx+=92)for(var hy=H*0.47;hy<H*0.90;hy+=92)
+      B(l,[hx,hy,D-80],[17,17,6],[120,140,162],{cyl:"z",mat:"steel"});
     var cols=[ORANGE,BLUE,RED,GREEN,YEL,DARK];
-    for(var i=0;i<8;i++)B(l,[180+i*(W-360)/7,H*(0.58+0.16*(i%2)),D-120],[90,230,60],cols[i%6],
-      {tag:"工具（示意）",mode:"each",price:0});
+    for(var i=0;i<8;i++){var tx=180+i*(W-360)/7,ty=H*(0.58+0.16*(i%2));
+      B(l,[tx,ty,D-120],[86,230,56],cols[i%6],{tag:"工具（示意）",mode:"each",price:0,mat:"paint"});
+      B(l,[tx,ty+138,D-104],[14,52,14],STEEL_D,{cyl:"y",mat:"steel"});
+      B(l,[tx,ty-60,D-152],[60,16,8],[245,245,245],{alpha:0.85,mat:"paint"});}
     B(l,[W/2,H*0.36,D/2],[W-60,24,D+160],WOOD,{tag:"工作台面",mode:"m2",price:220});return l}},
  {id:"bed",name:"床架",cat:"家居",W:1500,D:2000,H:900,preset:"bed",prof:"40×40 欧标",
   desc:"排骨架床板+床头框架，床下收纳高度可定制。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,40,{shelves:0,boards:false});
     for(var i=0;i<9;i++)B(l,[W/2,H*0.52,140+i*(D-280)/8],[W-90,22,120],BOARD,{tag:"排骨架床板",mode:"each",price:38});
-    B(l,[W/2,H*0.52+110,D/2],[W-110,200,D-160],WHITE,{tag:"床垫（示意）",mode:"each",price:0});
-    B(l,[W/2,H-60,D-30],[W-80,H*0.42,26],BOARD,{tag:"床头板",mode:"m2",price:180});return l}},
+    B(l,[W/2,H*0.52+110,D/2],[W-110,200,D-160],WHITE,{tag:"床垫（示意）",mode:"each",price:0,mat:"cloth"});
+    B(l,[W/2,H*0.52+196,D*0.36],[W-130,52,D*0.58],[150,190,225],{tag:"被子（示意）",mode:"each",price:0,mat:"cloth"});
+    B(l,[W/2,H*0.52+226,D*0.60],[W-130,26,120],[190,220,245],{tag:"被子折边（示意）",mode:"each",price:0,mat:"cloth"});
+    [-1,1].forEach(function(sd){
+      B(l,[W/2+sd*W*0.24,H*0.52+238,D-300],[560,110,360],[250,250,248],
+        {rot:[0.16,0,0],tag:"枕头（示意）",mode:"each",price:0,mat:"cloth"})});
+    B(l,[W/2,H-60,D-30],[W-80,H*0.42,26],BOARD,{tag:"床头板",mode:"m2",price:180,mat:"board"});
+    [-0.26,0,0.26].forEach(function(tf){
+      B(l,[W/2+tf*W,H-60,D-48],[W*0.24,H*0.34,14],[206,176,140],{tag:"床头软包",mode:"each",price:90,mat:"cloth"})});
+    return l}},
  {id:"tvstand",name:"电视柜",cat:"家居",W:1800,D:450,H:600,preset:"tvstand",prof:"30×30 欧标",
   desc:"低柜+双门+设备层，影音设备散热与走线预留。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,30,{shelves:1,panel:true,door:2,top:true});
-    B(l,[W/2,H+330,D-70],[1150,640,44],DARK,{tag:"电视（示意）",mode:"each",price:0});return l}},
+    B(l,[W/2,H+360,D-70],[1180,670,40],DARK,{tag:"电视（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W/2,H+360,D-94],[1120,610,6],[52,110,180],{alpha:0.96,tag:"电视画面（示意）",mode:"each",price:0,mat:"glass"});
+    B(l,[W/2,H+70,D-70],[120,130,70],DARK,{tag:"电视支架（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W/2,H+22,D-90],[560,18,240],DARK,{tag:"电视底座（示意）",mode:"each",price:0,mat:"paint"});
+    B(l,[W/2,H+52,86],[900,64,90],[38,46,58],{tag:"回音壁（示意）",mode:"each",price:0,mat:"paint"});
+    for(var sp2=0;sp2<9;sp2++)B(l,[W/2-360+sp2*90,H+52,38],[44,44,8],[90,104,122],{cyl:"z",mat:"steel"});
+    return l}},
  {id:"vanity",name:"化妆台",cat:"家居",W:1200,D:500,H:1400,preset:"vanity",prof:"30×30 欧标",
   desc:"台面+抽屉+镜面框架带灯带，尺寸按墙面定制。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,30,{shelves:0,boards:false});
     B(l,[W/2,H*0.52,D/2],[W,22,D],WOOD,{tag:"台面板",mode:"m2",price:220});
-    B(l,[W-260,H*0.36,D/2],[420,H*0.3,D-80],BOARD,{tag:"抽屉柜",mode:"each",price:240});
-    B(l,[W*0.42,H*0.78,D-40],[560,H*0.42,18],[190,220,240],{alpha:0.65,tag:"镜面",mode:"each",price:160});
-    barX(l,W*0.42-300,W*0.42+300,H-50,D-60,20,WHITE,"补光灯带",55);return l}},
+    B(l,[W-260,H*0.36,D/2],[420,H*0.3,D-80],BOARD,{tag:"抽屉柜",mode:"each",price:240,mat:"board"});
+    [0,1].forEach(function(i){var dy=H*0.44-i*H*0.155;
+      B(l,[W-260,dy,26],[384,H*0.135,20],[242,232,216],{tag:"抽屉面",mode:"each",price:0,mat:"board"});
+      B(l,[W-260,dy,8],[90,18,18],[196,150,90],{cyl:"x",tag:"抽屉拉手",mode:"each",price:12,mat:"steel"});});
+    barY(l,W*0.42-292,H*0.55,H-36,D-40,24,null,profTag(25),13);
+    barY(l,W*0.42+292,H*0.55,H-36,D-40,24,null,profTag(25),13);
+    barX(l,W*0.42-292,W*0.42+292,H-48,D-40,24,null,profTag(25),13);
+    barX(l,W*0.42-292,W*0.42+292,H*0.56,D-40,24,null,profTag(25),13);
+    B(l,[W*0.42,H*0.78,D-40],[552,H*0.40,10],[198,226,244],{alpha:0.72,tag:"镜面",mode:"m2",price:160,mat:"glass"});
+    for(var bi2=0;bi2<7;bi2++){var bx2=W*0.42-264+bi2*88;
+      B(l,[bx2,H-16,D-62],[34,34,34],[255,240,200],{cyl:"z",tag:"镜前灯泡",mode:"each",price:9,mat:"glass"});}
+    [H*0.63,H*0.78,H*0.93].forEach(function(by){
+      [-1,1].forEach(function(sd){
+        B(l,[W*0.42+sd*322,by,D-62],[34,34,34],[255,240,200],{cyl:"z",tag:"镜前灯泡",mode:"each",price:9,mat:"glass"})});});
+    B(l,[W*0.36,468,-230],[460,56,380],[240,205,215],{tag:"化妆凳（示意）",mode:"each",price:0,mat:"cloth"});
+    [[-190,-140],[190,-140],[-190,140],[190,140]].forEach(function(o){
+      barY(l,W*0.36+o[0],54,448,-230+o[1],24,null,profTag(25),13);
+      levelFoot(l,W*0.36+o[0],-230+o[1],false);});
+    return l}},
  {id:"catclimb",name:"猫爬架",cat:"休闲宠物",W:800,D:600,H:1600,preset:"catclimb",prof:"30×30 欧标",
   desc:"多层跳台+瞭望窝+抓柱，结构稳固不晃，垫面可拆洗。",
   build:function(W,D,H){var l=[];frame(l,W,D,H,30,{shelves:3});
     B(l,[W*0.3,H+40,D/2],[420,26,420],BOARD,{tag:"瞭望台垫板",mode:"each",price:85});
     B(l,[W*0.68,H*0.72,D/2],[380,240,380],[235,205,180],{tag:"猫窝（示意）",mode:"each",price:0});
-    B(l,[90,H/2,90],[90,H-160,90],[205,175,140],{cyl:"y",tag:"剑麻抓柱",mode:"each",price:70});
+    B(l,[90,H/2,90],[96,H-160,96],[205,175,140],{cyl:"y",tag:"剑麻抓柱",mode:"each",price:70,mat:"cloth"});
+    for(var wr=0;wr<14;wr++)B(l,[90,150+wr*(H-300)/13,90],[104,16,104],[176,144,108],{cyl:"y",mat:"cloth"});
+    B(l,[W*0.62,H-190,D*0.3],[12,300,12],[150,130,110],{cyl:"y",tag:"吊球绳",mode:"each",price:0,mat:"cloth"});
+    B(l,[W*0.62,H-380,D*0.3],[96,96,96],[240,150,170],{cyl:"y",tag:"逗猫吊球",mode:"each",price:0,mat:"cloth"});
+    B(l,[W*0.42,H*0.30,60],[330,26,560],BOARD,{rot:[0.62,0,0],tag:"猫爬斜坡板",mode:"each",price:85,mat:"board"});
+    for(var gr=0;gr<5;gr++)B(l,[W*0.42,H*0.30-120+gr*62,60-104+gr*52],[300,14,34],[168,132,92],{rot:[0.62,0,0],mat:"board"});
     B(l,[W*0.35,H*0.3,D/2],[360,120,340],[200,220,235],{tag:"休息垫（示意）",mode:"each",price:0});return l}}
 ];
 
@@ -12178,8 +12440,11 @@ function conveyor(l,x,z,len,wid,h,rollers){
   var t=40,tag=profTag(40);
   [x+70,x+len/2,x+len-70].forEach(function(px){[z-wid/2+24,z+wid/2-24].forEach(function(pz){
     barY(l,px,54,h-40,pz,t,null,tag,34);
-    B(l,[px,27,pz],[52,54,52],DARK,{tag:"调节脚",mode:"each",price:12});
-    B(l,[px,58,pz],[86,16,86],[120,135,155],{tag:"脚板",mode:"each",price:6});})});
+    levelFoot(l,px,pz,true);
+    B(l,[px,58,pz],[96,14,96],[120,135,155],{tag:"脚板",mode:"each",price:6,mat:"steel"});
+    [[-36,-36],[36,-36],[-36,36],[36,36]].forEach(function(o){boltHex(l,px+o[0],68,pz+o[1],"y",7)});
+    cornerBracket(l,px,h-90,pz,t,px<x+len/2?1:-1,pz<z?1:-1,false);
+  })});
   [x+70,x+len-70].forEach(function(px){barZ(l,px,h*0.42,z-wid/2+24,z+wid/2-24,30,null,tag,34)});
   barX(l,x+40,x+len-40,150,z-wid/2+24,30,null,tag,34);
   barX(l,x+40,x+len-40,150,z+wid/2-24,30,null,tag,34);
@@ -12200,6 +12465,25 @@ function conveyor(l,x,z,len,wid,h,rollers){
     [x+46,x+len-46].forEach(function(px){
       B(l,[px,h+2,z],[92,92,wid-40],[150,166,184],{cyl:"z",tag:"皮带滚筒",mode:"each",price:120});});
   }
+  /* 线体细节：端盖 / 链条护罩 / 电缆桥架 / 光电传感器 / 急停盒 / 铭牌 */
+  [x+8,x+len-8].forEach(function(px){[z-wid/2,z+wid/2].forEach(function(pz){
+    B(l,[px,h-6,pz],[16,100,38],[34,40,48],{mat:"rubber"})})});
+  B(l,[x+len/2,h-128,z+wid/2+26],[len-240,86,30],[245,180,40],{tag:"链条护罩",mode:"m",price:26,mat:"paint"});
+  for(var cgx=x+220;cgx<x+len-160;cgx+=420)boltHex(l,cgx,h-128,z+wid/2+44,"z",7);
+  B(l,[x+len/2,300,z+wid/2+40],[len-300,16,120],STEEL_D,{tag:"电缆桥架",mode:"m",price:32,mat:"steel"});
+  B(l,[x+len/2,352,z+wid/2+40],[len-300,14,14],STEEL_D,{mat:"steel"});
+  for(var ctx2=x+260;ctx2<x+len-200;ctx2+=560)
+    B(l,[ctx2,326,z+wid/2+40],[14,58,120],STEEL_D,{mat:"steel"});
+  [x+180,x+len-180].forEach(function(px){
+    barY(l,px,h+40,h+250,z-wid/2-46,24,ALU_D,tag,20);
+    B(l,[px,h+268,z-wid/2-46],[54,96,44],[255,140,40],{tag:"光电传感器",mode:"each",price:0,mat:"paint"});
+    B(l,[px,h+282,z-wid/2-16],[30,30,16],[200,40,40],{cyl:"z",mat:"glass"});
+    B(l,[px,h+268,z+wid/2+46],[16,80,60],[230,236,242],{tag:"传感器反光板",mode:"each",price:0,mat:"paint"});
+  });
+  B(l,[x+len*0.32,h-40,z-wid/2-58],[110,150,70],[245,180,40],{tag:"急停盒",mode:"each",price:0,mat:"paint"});
+  B(l,[x+len*0.32,h+6,z-wid/2-96],[62,62,30],[214,64,52],{cyl:"z",tag:"急停按钮",mode:"each",price:0,mat:"paint"});
+  B(l,[x+len*0.32,h-86,z-wid/2-94],[76,34,8],[30,44,60],{mat:"paint"});
+  B(l,[x+len*0.62,h-6,z-wid/2-20],[300,64,6],[30,44,60],{tag:"线体铭牌",mode:"each",price:0,mat:"paint"});
   /* 导向栏：不锈钢圆杆 + 可调支架 */
   [z-wid/2-6,z+wid/2+6].forEach(function(pz){
     B(l,[x+len/2,h+168,pz],[len-160,26,26],[205,216,228],{cyl:"x",tag:"导向杆",mode:"m",price:22});
@@ -12241,6 +12525,18 @@ function robot(l,x,z,s,col){
     B(l,[x+620*s+off*s,1240*s,z],[52*s,260*s,200*s],[150,166,184],{tag:"夹爪手指",mode:"each",price:0});
     B(l,[x+620*s+off*0.72*s,1090*s,z],[96*s,60*s,220*s],dark,{tag:"夹爪指尖垫",mode:"each",price:0});});
   B(l,[x+620*s,1010*s,z],[360*s,110*s,360*s],[245,180,40],{tag:"工件托盘",mode:"each",price:0});
+  /* 关节端盖螺栓圈 + 本体线缆 + 夹爪气管接头 + 底座吊环 */
+  [[x,1080*s,z-276*s,74*s],[x-690*s,1730*s,z-250*s,62*s],[x+520*s,1740*s,z-186*s,54*s]].forEach(function(j){
+    for(var bi=0;bi<6;bi++){var ba=bi/6*Math.PI*2;
+      boltHex(l,j[0]+Math.cos(ba)*j[3],j[1]+Math.sin(ba)*j[3],j[2],"z",9*s)}});
+  [[x-180*s,760*s,z+250*s],[x-430*s,1180*s,z+210*s],[x-640*s,1560*s,z+180*s]].forEach(function(cp,i,arr){
+    if(i<arr.length-1){var n=arr[i+1];
+      B(l,[(cp[0]+n[0])/2,(cp[1]+n[1])/2,(cp[2]+n[2])/2],
+        [Math.hypot(n[0]-cp[0],n[1]-cp[1]),44*s,44*s],[30,38,48],
+        {cyl:"x",rot:[0,0,Math.atan2(n[1]-cp[1],n[0]-cp[0])],tag:"机器人本体线缆",mode:"each",price:0,mat:"rubber"})}});
+  [-70,70].forEach(function(off){
+    B(l,[x+620*s+off*s,1460*s,z+120*s],[34*s,64*s,34*s],[70,150,220],{cyl:"y",tag:"夹爪气管接头",mode:"each",price:0,mat:"paint"})});
+  B(l,[x,700*s,z+268*s],[90*s,90*s,26*s],STEEL_D,{cyl:"z",tag:"底座吊环",mode:"each",price:0,mat:"steel"});
   /* 示教器挂架 + 柜体线缆 */
   B(l,[x-420*s,760*s,z+330*s],[230*s,320*s,60*s],dark,{rot:[0,0.5,0],tag:"示教器",mode:"each",price:0});
   B(l,[x-420*s,790*s,z+362*s],[180*s,220*s,10*s],[70,150,220],{rot:[0,0.5,0],alpha:0.9,tag:"示教器屏幕",mode:"each",price:0});
@@ -12256,7 +12552,18 @@ function gantryStation(l,x,z,w,h,headCol,headTag){
     barZ(l,px,h-25,z-440,z+440,t,null,tag,55);
     barZ(l,px,220,z-440,z+440,36,null,tag,34);});
   barX(l,x-w/2,x+w/2,h-25,z,80,ALU_D,tag,55);
-  B(l,[x,h-25,z-52],[w-60,44,4],SLOT,{alpha:0.85});
+  /* 横梁直线导轨 + 滑块 + 拖链（分节）+ 立柱角码螺栓 */
+  B(l,[x,h+6,z-46],[w-120,26,14],[205,216,228],{tag:"直线导轨",mode:"m",price:96,mat:"steel"});
+  B(l,[x,h-58,z-46],[w-120,26,14],[205,216,228],{tag:"直线导轨",mode:"m",price:96,mat:"steel"});
+  [-170,170].forEach(function(off){[h+6,h-58].forEach(function(ry){
+    B(l,[x+off,ry,z-58],[120,52,30],STEEL_D,{tag:"导轨滑块",mode:"each",price:0,mat:"steel"})})});
+  for(var dcx=x-w/2+90;dcx<x+w/2-60;dcx+=92)
+    B(l,[dcx,h+52,z+30],[84,44,86],[38,46,58],{tag:"拖链",mode:"m",price:0,mat:"rubber"});
+  [x-w/2,x+w/2].forEach(function(px){[z-440,z+440].forEach(function(pz){
+    endCapTop(l,px,h,pz,50,false);
+    cornerBracket(l,px,h-140,pz,50,px<x?1:-1,pz<z?1:-1,false);
+    levelFoot(l,px,pz,false);
+  })});
   /* 顶部伺服电机 + 减速机 */
   B(l,[x,h+120,z],[230,230,320],[58,72,88],{cyl:"z",tag:"伺服电机",mode:"each",price:0});
   for(var fi=0;fi<4;fi++)B(l,[x,h+120,z-110+fi*72],[252,252,16],[44,56,70],{cyl:"z",tag:"电机散热筋",mode:"each",price:0});
@@ -12300,6 +12607,11 @@ function visionStation(l,x,z,w,h){
     B(l,[x+sd*(w/2-90),h-1250,z],[70,560,150],[225,232,240],{rot:[0,0,sd*0.28],tag:"条形光源",mode:"each",price:0});
     B(l,[x+sd*(w/2-90)-sd*44,h-1250,z],[16,500,110],[255,240,190],{rot:[0,0,sd*0.28],tag:"条形光源发光面",mode:"each",price:0});});
   B(l,[x,h-1850,z],[620,420,620],[255,214,120],{alpha:0.13,tag:"检测光幕（示意）",mode:"each",price:0});
+  [-1,1].forEach(function(sd){
+    B(l,[x+sd*190,h-1420,z],[150,26,26],STEEL_D,{rot:[0,0,sd*0.5],tag:"环形光源支架",mode:"each",price:0,mat:"steel"});
+    boltHex(l,x+sd*120,h-1360,z-60,"z",8)});
+  B(l,[x+150,h-980,z+60],[36,420,36],[30,38,48],{cyl:"y",rot:[0,0,0.22],tag:"相机线缆",mode:"each",price:0,mat:"rubber"});
+  B(l,[x+96,h-1120,z+40],[64,64,64],[70,150,220],{cyl:"y",tag:"相机航插",mode:"each",price:0,mat:"paint"});
 }
 function fenceRect(l,x1,z1,x2,z2,h){
   var t=40,tag=profTag(40);
@@ -12318,8 +12630,13 @@ function fenceRect(l,x1,z1,x2,z2,h){
     for(var gy=430;gy<h-160;gy+=400){
       if(horiz)barX(l,ax,bx,gy,az,9,[150,175,200],"防护网格",0);
       else barZ(l,ax,gy,az,bz,9,[150,175,200],"防护网格",0);}
-    if(horiz){barX(l,ax,bx,h-20,az,t,null,tag,34);barX(l,ax,bx,150,az,t,null,tag,34)}
-    else{barZ(l,ax,h-20,az,bz,t,null,tag,34);barZ(l,ax,150,az,bz,t,null,tag,34)}
+    if(horiz){barX(l,ax,bx,h-20,az,t,null,tag,34);barX(l,ax,bx,150,az,t,null,tag,34);
+      B(l,[(ax+bx)/2,120,az],[Math.abs(bx-ax)-60,110,10],[245,180,40],{tag:"防护踢脚板",mode:"m",price:24,mat:"paint"})}
+    else{barZ(l,ax,h-20,az,bz,t,null,tag,34);barZ(l,ax,150,az,bz,t,null,tag,34);
+      B(l,[ax,120,(az+bz)/2],[10,110,Math.abs(bz-az)-60],[245,180,40],{tag:"防护踢脚板",mode:"m",price:24,mat:"paint"})}
+    for(var ci=0;ci<=n;ci++){var cpx=ax+(bx-ax)*ci/n,cpz=az+(bz-az)*ci/n;
+      endCapTop(l,cpx,h,cpz,t,false);
+      cornerBracket(l,cpx,h-110,cpz,t,horiz?(ci<n?1:-1):1,horiz?1:(ci<n?1:-1),false);}
     if(door){
       /* 检修门：门框 + 透明门板 + 合页 + 把手 + 安全开关 */
       var dcx=ax+(bx-ax)*0.78,dcz=az+(bz-az)*0.78,dw=860;
@@ -12330,6 +12647,10 @@ function fenceRect(l,x1,z1,x2,z2,h){
         [420,h-420].forEach(function(hy){B(l,[dcx-dw/2-16,hy,dcz-30],[36,110,36],DARK,{tag:"门合页",mode:"each",price:12})});
         B(l,[dcx+dw/2-90,h*0.52,dcz-52],[30,240,30],DARK,{tag:"门把手",mode:"each",price:18});
         B(l,[dcx+dw/2+30,h*0.62,dcz-40],[70,120,60],[245,180,40],{tag:"安全门开关",mode:"each",price:0});
+        B(l,[dcx,h*0.72,dcz-16],[330,230,8],[245,180,40],{tag:"安全警示牌",mode:"each",price:0,mat:"paint"});
+        B(l,[dcx,h*0.72+58,dcz-22],[270,44,6],[30,38,48],{mat:"paint"});
+        B(l,[dcx,h*0.72-40,dcz-22],[270,20,6],[30,38,48],{mat:"paint"});
+        B(l,[dcx,h*0.72-86,dcz-22],[200,20,6],[30,38,48],{mat:"paint"});
       }
     }
   }
@@ -12349,6 +12670,14 @@ function cabinetUnit(l,x,z,w,h,d){
   [[214,64,52],[46,180,100],[245,180,40]].forEach(function(c,i){
     B(l,[x+w*0.24+(i-1)*92,h*0.60,z-d/2-30],[58,58,34],c,{cyl:"z",tag:"柜面按钮",mode:"each",price:0});});
   for(var vi=0;vi<6;vi++)B(l,[x+w*0.24,h*0.30+vi*54,z-d/2-18],[w*0.34,20,10],[140,156,174],{tag:"散热百叶",mode:"each",price:0});
+  [-1,1].forEach(function(sd){[0.28,0.72].forEach(function(tf){
+    B(l,[x+sd*(w/2-14),h*tf+110,z-d/2-16],[30,110,26],STEEL_D,{tag:"柜门铰链",mode:"each",price:0,mat:"steel"})});
+    B(l,[x+sd*(w/2-110),h+150,z],[54,54,54],STEEL_D,{cyl:"y",tag:"柜顶吊环",mode:"each",price:0,mat:"steel"});
+    B(l,[x+sd*(w/2-110),h+118,z],[26,40,26],BOLT,{cyl:"y",mat:"steel"});});
+  for(var gi=0;gi<5;gi++)
+    B(l,[x-w/2+120+gi*(w-240)/4,86,z-d/2-30],[46,46,60],[38,46,58],{cyl:"z",tag:"电缆防水接头",mode:"each",price:0,mat:"rubber"});
+  for(var pvi=0;pvi<4;pvi++)
+    B(l,[x,34+pvi*22,z-d/2-24],[w-160,10,8],[52,64,78],{tag:"底座散热孔",mode:"each",price:0,mat:"steel"});
   /* 三色塔灯 */
   B(l,[x+w/2-100,h+240,z],[40,280,40],DARK,{tag:"三色报警灯杆",mode:"each",price:0});
   [[214,64,52],[245,180,40],[46,180,100]].forEach(function(c,i){
@@ -12362,18 +12691,49 @@ function agv(l,x,z,loadCol,rotY){
   [[-480,-320],[480,-320],[-480,320],[480,320]].forEach(function(p){
     B(g,[p[0],90,p[1]],[190,180,110],DARK,{cyl:"z",tag:"AGV 车轮",mode:"each",price:0});});
   B(g,[520,430,0],[130,130,130],BLUE,{cyl:"y",tag:"激光雷达",mode:"each",price:0});
+  B(g,[520,430,0],[136,44,136],[30,44,60],{cyl:"y",tag:"雷达扫描窗",mode:"each",price:0,mat:"glass"});
+  B(g,[628,190,0],[10,190,760],[38,46,58],{tag:"AGV 防撞边",mode:"each",price:0,mat:"rubber"});
+  B(g,[-628,190,0],[10,190,760],[38,46,58],{tag:"AGV 防撞边",mode:"each",price:0,mat:"rubber"});
+  [[-480,-320],[480,-320],[-480,320],[480,320]].forEach(function(p2){
+    B(g,[p2[0],90,p2[1]+(p2[1]>0?58:-58)],[84,84,10],STEEL,{cyl:"z",tag:"车轮轮毂",mode:"each",price:0,mat:"steel"})});
+  B(g,[-560,560,-320],[26,300,26],DARK,{tag:"状态灯杆",mode:"each",price:0,mat:"paint"});
+  [[214,64,52],[245,180,40],[46,180,100]].forEach(function(c,i){
+    B(g,[-560,760-i*74,-320],[62,66,62],c,{cyl:"y",tag:"AGV 状态灯",mode:"each",price:0,mat:"glass"})});
+  [[-420,-260],[420,-260],[-420,260],[420,260]].forEach(function(p2){boltHex(g,p2[0],466,p2[1],"y",11)});
+  B(g,[300,250,414],[240,90,8],[30,44,60],{tag:"AGV 铭牌/急停",mode:"each",price:0,mat:"paint"});
+  B(g,[380,250,424],[54,54,24],[214,64,52],{cyl:"z",tag:"AGV 急停",mode:"each",price:0,mat:"paint"});
   if(loadCol)B(g,[-60,760,0],[880,600,640],loadCol,{tag:"料箱/托盘货",mode:"each",price:0});
   g.forEach(function(b){var c=Math.cos(rotY||0),s=Math.sin(rotY||0);
     l.push({c:[x+b.c[0]*c-b.c[2]*s,b.c[1],z+b.c[0]*s+b.c[2]*c],s:b.s,col:b.col,alpha:b.alpha,
       rot:rotY?[0,-rotY,0]:b.rot,cyl:b.cyl,tag:b.tag,mode:b.mode,price:b.price});});
 }
+function pallet(l,x,y,z,w,d){
+  [-d/2+70,0,d/2-70].forEach(function(off){
+    B(l,[x,y+58,z+off],[w,26,150],[196,150,104],{tag:"木托盘",mode:"each",price:0,mat:"board"})});
+  [-w/2+80,0,w/2-80].forEach(function(ox){[-d/2+80,0,d/2-80].forEach(function(oz){
+    B(l,[x+ox,y+24,z+oz],[130,46,130],[168,124,84],{mat:"board"})})});
+  return l}
 function rackRow(l,x,z,len,h,levels){
   var t=50,tag=profTag(50),d=1050;
-  for(var px=x;px<=x+len+1;px+=1500){[z-d/2,z+d/2].forEach(function(pz){barY(l,px,0,h,pz,t,null,tag,55)})}
+  for(var px=x;px<=x+len+1;px+=1500){[z-d/2,z+d/2].forEach(function(pz){
+    barY(l,px,0,h,pz,t,null,tag,55);endCapTop(l,px,h,pz,t,false);
+    B(l,[px,10,pz],[120,20,120],STEEL_D,{tag:"货架脚板",mode:"each",price:0,mat:"steel"});
+    [[-42,-42],[42,-42],[-42,42],[42,42]].forEach(function(o){boltHex(l,px+o[0],24,pz+o[1],"y",8)});
+    B(l,[px,190,pz+(pz<z?-52:52)],[86,380,26],[245,180,40],{tag:"立柱防撞护角",mode:"each",price:0,mat:"paint"});
+  });
+  if(px<x+len){var bl2=Math.hypot(1500,h-500),ba=Math.atan2(h-500,1500);
+    B(l,[px+750,h/2,z-d/2],[bl2,34,34],ALU_D,{rot:[0,0,ba],tag:"货架背部斜撑",mode:"m",price:18,mat:"alu"});
+    B(l,[px+750,h/2,z-d/2],[bl2,34,34],ALU_D,{rot:[0,0,-ba],tag:"货架背部斜撑",mode:"m",price:18,mat:"alu"});}}
   for(var i=0;i<levels;i++){var y=420+i*(h-700)/(levels-1||1);
     barX(l,x,x+len,y,z-d/2,60,ORANGE,"立库横梁",46);barX(l,x,x+len,y,z+d/2,60,ORANGE,"立库横梁",46);
+    for(var cx2=x;cx2<=x+len+1;cx2+=1500){[z-d/2,z+d/2].forEach(function(pz){
+      B(l,[cx2,y,pz+(pz<z?-40:40)],[70,96,22],STEEL_D,{tag:"横梁安全销/挂片",mode:"each",price:0,mat:"steel"});
+      boltHex(l,cx2,y+24,pz+(pz<z?-54:54),"z",8)});}
     for(var bx=x+750;bx<x+len;bx+=1500)
-      if((bx/750+i)%3!==0)boxOn(l,bx,y+40,z,1050,620,880,[[222,178,120],[170,200,230],[190,220,190]][(i+bx/750)%3|0],"托盘货箱");
+      if((bx/750+i)%3!==0){pallet(l,bx,y+30,z,1150,950);
+        boxOn(l,bx,y+112,z,1050,620,880,[[222,178,120],[170,200,230],[190,220,190]][(i+bx/750)%3|0],"托盘货箱");
+        B(l,[bx,y+112+310,z],[1060,16,120],[120,100,80],{alpha:0.9,tag:"货箱打包带",mode:"each",price:0,mat:"rubber"});
+        B(l,[bx,y+112+310,z],[120,16,890],[120,100,80],{alpha:0.9,mat:"rubber"});}
   }
 }
 function workpiece(l,x,y,z,variant){
@@ -12382,12 +12742,23 @@ function workpiece(l,x,y,z,variant){
     for(var i=0;i<4;i++){var a=i*Math.PI/2+0.4;
       B(l,[x+Math.cos(a)*185,y+210,z+Math.sin(a)*185],[190,130,190],YEL,{cyl:"y",tag:"行星轮（工件）",mode:"each",price:0});}
     B(l,[x,y+230,z],[210,170,210],DARK,{cyl:"y",tag:"太阳轮（工件）",mode:"each",price:0});
+    for(var gi=0;gi<12;gi++){var ga=gi/12*Math.PI*2;
+      B(l,[x+Math.cos(ga)*112,y+230,z+Math.sin(ga)*112],[34,150,34],STEEL_D,{rot:[0,-ga,0],tag:"太阳轮齿（工件）",mode:"each",price:0,mat:"steel"})}
+    for(var pb=0;pb<6;pb++){var pa=pb/6*Math.PI*2+0.3;
+      boltHex(l,x+Math.cos(pa)*240,y+196,z+Math.sin(pa)*240,"y",16)}
   }else if(variant==="motor"){
     B(l,[x,y+190,z],[620,380,380],[70,110,160],{cyl:"x",tag:"液压马达（工件）",mode:"each",price:0});
     B(l,[x+430,y+190,z],[260,150,150],[170,185,200],{cyl:"x",tag:"马达输出轴（工件）",mode:"each",price:0});
     B(l,[x-120,y+430,z],[170,130,170],ORANGE,{tag:"油口法兰（工件）",mode:"each",price:0});
     for(var mi=0;mi<6;mi++)B(l,[x-230+mi*92,y+190,z],[30,420,420],[56,92,138],{cyl:"x",tag:"马达壳体散热筋（工件）",mode:"each",price:0});
     B(l,[x+430,y+285,z],[180,44,60],[120,135,155],{tag:"输出轴键（工件）",mode:"each",price:0});
+    B(l,[x-360,y+190,z],[90,330,330],[56,92,138],{cyl:"x",tag:"马达后盖（工件）",mode:"each",price:0,mat:"paint"});
+    for(var ri=0;ri<8;ri++){var ra=ri/8*Math.PI*2;
+      boltHex(l,x+318,y+190+Math.cos(ra)*150,z+Math.sin(ra)*150,"x",14)}
+    [-190,190].forEach(function(off){
+      B(l,[x+off,y+26,z],[190,52,430],[56,92,138],{tag:"马达安装脚（工件）",mode:"each",price:0,mat:"paint"});
+      [-170,170].forEach(function(oz){boltHex(l,x+off,y+58,z+oz,"y",15)});});
+    B(l,[x-40,y+430,z-150],[200,120,170],ORANGE,{tag:"马达接线盒（工件）",mode:"each",price:0,mat:"paint"});
   }else{
     B(l,[x,y+170,z],[640,340,640],[90,120,160],{cyl:"y",tag:"回转减速机（工件）",mode:"each",price:0});
     B(l,[x,y+420,z],[430,190,430],[150,168,186],{cyl:"y",tag:"回转支承齿圈（工件）",mode:"each",price:0});
@@ -12396,14 +12767,26 @@ function workpiece(l,x,y,z,variant){
       B(l,[x+Math.cos(ta)*228,y+420,z+Math.sin(ta)*228],[52,150,52],[120,135,155],{rot:[0,-ta,0],tag:"回转齿圈齿（工件）",mode:"each",price:0});}
     for(var bi=0;bi<8;bi++){var ba=bi/8*Math.PI*2+0.2;
       B(l,[x+Math.cos(ba)*255,y+520,z+Math.sin(ba)*255],[44,44,44],DARK,{cyl:"y",tag:"法兰螺栓（工件）",mode:"each",price:0});}
+    B(l,[x,y+560,z],[150,90,150],STEEL_D,{cyl:"y",tag:"回转减速机输出法兰（工件）",mode:"each",price:0,mat:"steel"});
+    B(l,[x-250,y+300,z-250],[70,110,70],[245,180,40],{cyl:"y",tag:"加油口（工件）",mode:"each",price:0,mat:"paint"});
+    B(l,[x+250,y+330,z-250],[80,80,26],STEEL_D,{cyl:"z",tag:"吊环（工件）",mode:"each",price:0,mat:"steel"});
   }
 }
 function stationTable(l,x,z,w,d,h){
   var t=40,tag=profTag(40);
   [x-w/2+20,x+w/2-20].forEach(function(px){[z-d/2+20,z+d/2-20].forEach(function(pz){
-    barY(l,px,54,h,pz,t,null,tag,34);B(l,[px,27,pz],[44,54,44],DARK,{tag:"调节脚",mode:"each",price:12});})});
-  B(l,[x,h+16,z],[w,32,d],WOOD,{tag:"工位台面",mode:"m2",price:220});
+    barY(l,px,54,h,pz,t,null,tag,34);levelFoot(l,px,pz,true);
+    cornerBracket(l,px,h-70,pz,t,px<x?1:-1,pz<z?1:-1,true);
+    cornerBracket(l,px,h*0.45,pz,t,px<x?1:-1,pz<z?1:-1,false);})});
+  B(l,[x,h+16,z],[w,32,d],WOOD,{tag:"工位台面",mode:"m2",price:220,mat:"board"});
+  boardEdge(l,x,h+16,z,w,d,32,[150,108,72]);
+  B(l,[x,h*0.45+28,z],[w-90,18,d-90],BOARD,{tag:"工位下层层板",mode:"m2",price:160,mat:"board"});
   barX(l,x-w/2,x+w/2,h*0.45,z-d/2+20,t,null,tag,34);barX(l,x-w/2,x+w/2,h*0.45,z+d/2-20,t,null,tag,34);
+  /* 台面电源排 + 气源三联件 */
+  B(l,[x-w/2+300,h+58,z+d/2-70],[520,52,90],[238,242,246],{tag:"工位电源排",mode:"each",price:0,mat:"paint"});
+  for(var si=0;si<5;si++)B(l,[x-w/2+120+si*92,h+58,z+d/2-118],[56,34,8],[52,64,78],{mat:"paint"});
+  B(l,[x+w/2-150,h-120,z-d/2+20],[120,210,120],[70,150,220],{cyl:"y",tag:"气源过滤减压阀",mode:"each",price:0,mat:"glass"});
+  B(l,[x+w/2-150,h-6,z-d/2+20],[90,26,90],STEEL_D,{cyl:"y",mat:"steel"});
 }
 
 /* ---------- 产线整线模型（与 SOLUTIONS 一一对应） ---------- */
@@ -12555,6 +12938,27 @@ var LINE_MODELS=[
       [1750,2050,-90,"HMI操作"],[2850,2250,700,"电控柜"]]}}}
 ];
 
+/* ---------- 型材真实截面轮廓（槽宽/槽深/内腔随规格，单位 mm） ---------- */
+function slotWidthOf(t){return t<=20?6:(t<=30?8:(t<=60?10:12))}
+function profOutline(t){
+  var ch=Math.min(2.4,t*0.06),o=slotWidthOf(t),inner=o*1.45,
+      depth=Math.min(t*0.28,o*1.5),lip=depth*0.42;
+  var n=t>=80?2:1,pts=[];
+  var sides=[{c:[0,t/2],tg:[1,0],nm:[0,-1]},{c:[t/2,0],tg:[0,-1],nm:[-1,0]},
+             {c:[0,-t/2],tg:[-1,0],nm:[0,1]},{c:[-t/2,0],tg:[0,1],nm:[1,0]}];
+  sides.forEach(function(f){
+    function P(s2,d,k){pts.push({u:f.c[0]+f.tg[0]*s2+f.nm[0]*d,
+      v:f.c[1]+f.tg[1]*s2+f.nm[1]*d,k:k})}
+    P(-t/2+ch,0,"face");
+    for(var i=0;i<n;i++){var c=-t/2+t*(i+0.5)/n;
+      P(c-o/2,0,"lip");P(c-o/2,lip*0.55,"lip");P(c-inner/2,lip,"groove");
+      P(c-inner/2,depth,"groove");P(c-2.2,depth,"groove");P(c,depth+1.6,"groove");
+      P(c+2.2,depth,"groove");P(c+inner/2,depth,"groove");P(c+inner/2,lip,"groove");
+      P(c+o/2,lip*0.55,"lip");P(c+o/2,0,"face");}
+    P(t/2-ch,0,"corner");
+  });
+  return pts;
+}
 /* ---------- 三维渲染器 ---------- */
 function rotPt(p,rot){
   if(!rot)return p;var x=p[0],y=p[1],z=p[2],c,s,t;
@@ -12591,7 +12995,7 @@ function drawScene(canvas,boxes,cam,labels,labelHost){
   var minX=1e12,maxX=-1e12,minY=1e12,maxY=-1e12;
   pts2.forEach(function(p){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);
     minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1])});
-  var pad=cam.pad||46;
+  var pad=(cam.pad||46)+(cam.dims?44:0);
   var scale=Math.min((w-pad*2)/Math.max(1,maxX-minX),(h-pad*2)/Math.max(1,maxY-minY))*(cam.zoom||1);
   var ox=w/2-(minX+maxX)/2*scale+(cam.panX||0),oy=h/2-(minY+maxY)/2*scale+(cam.panY||0);
   function P(x,y,z){var p=proj(x,y,z);return [ox+p[0]*scale,oy+p[1]*scale,p[2]]}
@@ -12618,14 +13022,55 @@ function drawScene(canvas,boxes,cam,labels,labelHost){
   for(var gz=Math.floor(gz0/step)*step;gz<=gz1;gz+=step){var a2=P(gx0,0,gz),b3=P(gx1,0,gz);
     ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b3[0],b3[1])}
   ctx.stroke();
+  /* 接触阴影：贴地构件在地面投下柔边 footprint，模型站得住 */
+  boxes.forEach(function(b){
+    if(b.c[1]-b.s[1]/2>90||b.alpha!=null&&b.alpha<0.5)return;
+    var hw2=b.s[0]/2+26,hd2=b.s[2]/2+26;
+    var sp2=[[b.c[0]-hw2+18,b.c[2]-hd2+30],[b.c[0]+hw2+18,b.c[2]-hd2+30],
+             [b.c[0]+hw2+18,b.c[2]+hd2+30],[b.c[0]-hw2+18,b.c[2]+hd2+30]];
+    ctx.beginPath();
+    sp2.forEach(function(p2,i){var q2=P(p2[0],1,p2[1]);i?ctx.lineTo(q2[0],q2[1]):ctx.moveTo(q2[0],q2[1])});
+    ctx.closePath();ctx.fillStyle="rgba(20,45,75,.13)";ctx.fill();
+  });
   /* 面收集 */
   var FACES=[[[0,1,0],[3,2,6,7]],[[0,-1,0],[0,1,5,4]],[[1,0,0],[1,2,6,5]],
              [[-1,0,0],[0,3,7,4]],[[0,0,1],[4,5,6,7]],[[0,0,-1],[1,0,3,2]]];
   var faces=[];
   boxes.forEach(function(b){
     var hx=b.s[0]/2,hy=b.s[1]/2,hz=b.s[2]/2;
+    if(b.prof&&!b.rot&&b.prof*scale>4.5){
+      /* 真截面拉伸：沿最长轴挤出 T 槽轮廓，端面带内腔与中心孔 */
+      var t=b.prof,axis2=(b.s[0]>=b.s[1]&&b.s[0]>=b.s[2])?0:(b.s[1]>=b.s[2]?1:2);
+      var outline=profOutline(t),halfL=b.s[axis2]/2;
+      var uAx=axis2===0?[0,0,1]:(axis2===1?[1,0,0]:[1,0,0]);
+      var vAx=axis2===0?[0,1,0]:(axis2===1?[0,0,1]:[0,1,0]);
+      var aAx=[0,0,0];aAx[axis2]=1;
+      function ringPt(o,sgn){return P(
+        b.c[0]+aAx[0]*halfL*sgn+uAx[0]*o.u+vAx[0]*o.v,
+        b.c[1]+aAx[1]*halfL*sgn+uAx[1]*o.u+vAx[1]*o.v,
+        b.c[2]+aAx[2]*halfL*sgn+uAx[2]*o.u+vAx[2]*o.v)}
+      var rA=outline.map(function(o){return ringPt(o,-1)}),
+          rB=outline.map(function(o){return ringPt(o,1)});
+      for(var oi=0;oi<outline.length;oi++){var oj=(oi+1)%outline.length;
+        var quad2=[rA[oi],rA[oj],rB[oj],rB[oi]];
+        var o1=outline[oi],o2=outline[oj];
+        var du=o2.u-o1.u,dv=o2.v-o1.v,dl=Math.hypot(du,dv)||1;
+        var nn=[uAx[0]*dv/dl+vAx[0]*-du/dl,uAx[1]*dv/dl+vAx[1]*-du/dl,uAx[2]*dv/dl+vAx[2]*-du/dl];
+        faces.push({pts:quad2,depth:(quad2[0][2]+quad2[2][2])/2,col:b.col,alpha:b.alpha,
+          n:nn,edge:o1.k,mat:b.mat||"alu",wy:b.c[1]});
+      }
+      [-1,1].forEach(function(sgn){
+        var ring=sgn<0?rA.slice().reverse():rB;
+        var capC=[b.c[0]+aAx[0]*halfL*sgn,b.c[1]+aAx[1]*halfL*sgn,b.c[2]+aAx[2]*halfL*sgn];
+        faces.push({pts:ring,depth:ring[0][2],col:b.col,alpha:b.alpha,
+          n:[aAx[0]*sgn,aAx[1]*sgn,aAx[2]*sgn],mat:b.mat||"alu",wy:b.c[1],
+          cap:{c:capC,u:uAx,v:vAx,t:t}});
+      });
+      return;
+    }
     if(b.cyl){
-      var seg=14,axis=b.cyl,rad=axis==="x"?hy:(axis==="y"?hx:hx),half=axis==="x"?hx:(axis==="y"?hy:hz);
+      var axis=b.cyl,rad=axis==="x"?hy:(axis==="y"?hx:hx),half=axis==="x"?hx:(axis==="y"?hy:hz);
+      var seg=rad*scale>20?40:(rad*scale>9?28:(rad*scale>4?18:12));
       var ringA=[],ringB=[];
       for(var i=0;i<seg;i++){var th=i/seg*Math.PI*2,co=Math.cos(th)*rad,si=Math.sin(th)*rad,pa,pb;
         if(axis==="x"){pa=[-half,co,si];pb=[half,co,si]}
@@ -12639,9 +13084,9 @@ function drawScene(canvas,boxes,cam,labels,labelHost){
         var dep=(quad[0][2]+quad[2][2])/2;
         var th2=(j+0.5)/seg*Math.PI*2;
         var nrm=axis==="x"?[0,Math.cos(th2),Math.sin(th2)]:(axis==="y"?[Math.cos(th2),0,Math.sin(th2)]:[Math.cos(th2),Math.sin(th2),0]);
-        faces.push({pts:quad,depth:dep,col:b.col,alpha:b.alpha,n:rotPt(nrm,b.rot)});}
-      faces.push({pts:ringA,depth:ringA[0][2],col:b.col,alpha:b.alpha,n:rotPt(axis==="x"?[-1,0,0]:(axis==="y"?[0,-1,0]:[0,0,-1]),b.rot)});
-      faces.push({pts:ringB,depth:ringB[0][2],col:b.col,alpha:b.alpha,n:rotPt(axis==="x"?[1,0,0]:(axis==="y"?[0,1,0]:[0,0,1]),b.rot)});
+        faces.push({pts:quad,depth:dep,col:b.col,alpha:b.alpha,n:rotPt(nrm,b.rot),mat:b.mat,wy:b.c[1]});}
+      faces.push({pts:ringA,depth:ringA[0][2],col:b.col,alpha:b.alpha,mat:b.mat,wy:b.c[1],hub:rad,n:rotPt(axis==="x"?[-1,0,0]:(axis==="y"?[0,-1,0]:[0,0,-1]),b.rot)});
+      faces.push({pts:ringB,depth:ringB[0][2],col:b.col,alpha:b.alpha,mat:b.mat,wy:b.c[1],hub:rad,n:rotPt(axis==="x"?[1,0,0]:(axis==="y"?[0,1,0]:[0,0,1]),b.rot)});
       return;
     }
     var corners=[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
@@ -12650,26 +13095,146 @@ function drawScene(canvas,boxes,cam,labels,labelHost){
     FACES.forEach(function(f){
       var idx=f[1],dep=0;idx.forEach(function(i){dep+=corners[i][2]});
       faces.push({pts:idx.map(function(i){return corners[i]}),depth:dep/4,col:b.col,
-        alpha:b.alpha,n:rotPt(f[0],b.rot)});
+        alpha:b.alpha,n:rotPt(f[0],b.rot),mat:b.mat,wy:b.c[1]});
     });
   });
   faces.sort(function(a,b){return b.depth-a.depth});
   var light=[-0.45,0.85,-0.55];
+  var toCam=[-cp*sy,sp,-cp*cy];
+  var halfV=[light[0]+toCam[0],light[1]+toCam[1],light[2]+toCam[2]];
+  var hl=Math.hypot(halfV[0],halfV[1],halfV[2])||1;halfV=halfV.map(function(v){return v/hl});
+  var ySpan=Math.max(1,mx[1]-0);
   faces.forEach(function(f){
     var n=f.n;
     var nx=n[0]*cy-n[2]*sy,nz=n[0]*sy+n[2]*cy,ny=n[1]*cp-nz*sp,nz2=n[1]*sp+nz*cp;
     if(nz2>0.06&&(f.alpha==null||f.alpha>0.6))return;
     var diff=Math.max(0,nx*light[0]+ny*light[1]+nz2*light[2]);
-    var sh=0.58+0.58*diff;
+    var fill2=Math.max(0,-nx*light[0]+ny*0.25-nz2*light[2])*0.15;
+    var metal=(f.mat==="alu"||f.mat==="steel");
+    var spec=Math.pow(Math.max(0,nx*halfV[0]+ny*halfV[1]+nz2*halfV[2]),metal?36:18)*
+      (f.mat==="glass"?0.30:(metal?0.42:(f.mat==="rubber"||f.mat==="cloth"?0.04:0.16)));
+    var sh=0.54+0.60*diff+fill2;
+    if(f.edge==="groove")sh*=0.38;else if(f.edge==="lip")sh*=0.66;
+    if(f.cap)sh*=0.97;
+    /* 环境遮蔽：越靠近地面越暗，层次立体 */
+    if(f.wy!=null)sh*=0.88+0.12*Math.min(1,Math.max(0,f.wy/ySpan));
     var col=f.col||ALU;
+    function rgba(k,sp2){return "rgba("+Math.min(255,Math.round(col[0]*k+255*sp2))+","+
+      Math.min(255,Math.round(col[1]*k+255*sp2))+","+Math.min(255,Math.round(col[2]*k+255*sp2))+","+
+      (f.alpha==null?1:f.alpha)+")"}
     ctx.beginPath();
     f.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});
     ctx.closePath();
-    ctx.fillStyle="rgba("+Math.min(255,Math.round(col[0]*sh))+","+Math.min(255,Math.round(col[1]*sh))+","+
-      Math.min(255,Math.round(col[2]*sh))+","+(f.alpha==null?1:f.alpha)+")";
+    /* 大面竖向渐变：上亮下暗，金属/喷涂面加镜面 streak */
+    var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+    f.pts.forEach(function(p){mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);
+      mny=Math.min(mny,p[1]);mxy=Math.max(mxy,p[1])});
+    var area=(mxx-mnx)*(mxy-mny);
+    if(area>2600&&f.edge!=="groove"){
+      var grd=ctx.createLinearGradient(0,mny,0,mxy);
+      grd.addColorStop(0,rgba(sh*1.10,spec));
+      grd.addColorStop(0.55,rgba(sh,spec*0.55));
+      grd.addColorStop(1,rgba(sh*0.82,spec*0.15));
+      ctx.fillStyle=grd;
+    }else ctx.fillStyle=rgba(sh,spec);
     ctx.fill();
-    ctx.strokeStyle="rgba(30,55,80,.16)";ctx.lineWidth=0.8;ctx.stroke();
+    if(metal&&spec>0.05&&area>900&&f.edge!=="groove"&&f.edge!=="lip"){
+      var li=0,ll=-1;
+      for(var ei=0;ei<f.pts.length;ei++){var ej=(ei+1)%f.pts.length;
+        var ed=Math.hypot(f.pts[ej][0]-f.pts[ei][0],f.pts[ej][1]-f.pts[ei][1]);
+        if(ed>ll){ll=ed;li=ei}}
+      var pa=f.pts[li],pb=f.pts[(li+1)%f.pts.length];
+      var lg=ctx.createLinearGradient(pa[0],pa[1],pb[0],pb[1]);
+      lg.addColorStop(0,"rgba(255,255,255,0)");
+      lg.addColorStop(0.45,"rgba(255,255,255,"+Math.min(0.30,spec*0.6).toFixed(3)+")");
+      lg.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.save();ctx.clip();ctx.fillStyle=lg;ctx.fillRect(mnx,mny,mxx-mnx,mxy-mny);ctx.restore();
+      ctx.beginPath();
+      f.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});
+      ctx.closePath();
+    }
+    if(f.edge==="lip"){ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=0.7;ctx.stroke()}
+    else if(f.edge!=="groove"){ctx.strokeStyle="rgba(30,55,80,.18)";ctx.lineWidth=0.8;ctx.stroke()}
+    /* 型材端面：内腔 + 十字加强筋 + 中心孔 */
+    if(f.cap&&f.cap.t*scale>13){
+      var cap=f.cap,t2=cap.t,wall=Math.max(1.8,t2*0.11),iw=t2/2-wall;
+      function CP(u,v){return P(cap.c[0]+cap.u[0]*u+cap.v[0]*v,
+        cap.c[1]+cap.u[1]*u+cap.v[1]*v,cap.c[2]+cap.u[2]*u+cap.v[2]*v)}
+      ctx.beginPath();
+      [[-iw,-iw],[iw,-iw],[iw,iw],[-iw,iw]].forEach(function(c,i){
+        var q2=CP(c[0],c[1]);i?ctx.lineTo(q2[0],q2[1]):ctx.moveTo(q2[0],q2[1])});
+      ctx.closePath();ctx.fillStyle="rgba(38,54,70,.55)";ctx.fill();
+      ctx.strokeStyle="rgba(235,242,250,.75)";ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();
+      [[0,-iw,0,iw],[-iw,0,iw,0]].forEach(function(ln){
+        var s1=CP(ln[0],ln[1]),s2=CP(ln[2],ln[3]);
+        ctx.moveTo(s1[0],s1[1]);ctx.lineTo(s2[0],s2[1])});
+      ctx.strokeStyle="rgba(205,218,232,.9)";
+      ctx.lineWidth=Math.max(1,wall*scale*0.7);ctx.stroke();
+      var bore=Math.max(2,t2*0.085);
+      ctx.beginPath();
+      for(var bi=0;bi<18;bi++){var bt=bi/18*Math.PI*2,bs=CP(Math.cos(bt)*bore,Math.sin(bt)*bore);
+        bi?ctx.lineTo(bs[0],bs[1]):ctx.moveTo(bs[0],bs[1])}
+      ctx.closePath();ctx.fillStyle="#16222e";ctx.fill();
+      ctx.strokeStyle="rgba(245,250,255,.9)";ctx.lineWidth=1;ctx.stroke();
+    }
+    /* 圆柱端面轮毂圈 */
+    if(f.hub&&f.hub*scale>16&&f.pts.length>8){
+      var ccx=0,ccy=0;f.pts.forEach(function(p){ccx+=p[0];ccy+=p[1]});
+      ccx/=f.pts.length;ccy/=f.pts.length;
+      ctx.beginPath();
+      f.pts.forEach(function(p,i){var qx=ccx+(p[0]-ccx)*0.42,qy=ccy+(p[1]-ccy)*0.42;
+        i?ctx.lineTo(qx,qy):ctx.moveTo(qx,qy)});
+      ctx.closePath();ctx.strokeStyle="rgba(30,55,80,.35)";ctx.lineWidth=1.1;ctx.stroke();
+      ctx.beginPath();ctx.arc(ccx,ccy,Math.max(1.6,f.hub*scale*0.10),0,Math.PI*2);
+      ctx.fillStyle="rgba(30,44,58,.8)";ctx.fill();
+    }
   });
+  /* ---- 毫米尺寸标注：总长 / 总深 / 总高 + 地面网格步距 ---- */
+  if(cam.dims){
+    var dimOff=Math.max(90,Math.max(mx[0]-mn[0],mx[2]-mn[2])*0.045);
+    function dim(p1,p2,text,dy){
+      var a=P(p1[0],p1[1],p1[2]),b=P(p2[0],p2[1],p2[2]);
+      ctx.strokeStyle="rgba(0,84,143,.85)";ctx.fillStyle="#00548f";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      var dx=b[0]-a[0],dyy=b[1]-a[1],L=Math.hypot(dx,dyy)||1,ux=dx/L,uy=dyy/L;
+      [[a,1],[b,-1]].forEach(function(e){var p2=e[0],sg=e[1];
+        ctx.beginPath();ctx.moveTo(p2[0],p2[1]);
+        ctx.lineTo(p2[0]+sg*ux*11-uy*4,p2[1]+sg*uy*11+ux*4);
+        ctx.lineTo(p2[0]+sg*ux*11+uy*4,p2[1]+sg*uy*11-ux*4);
+        ctx.closePath();ctx.fill();});
+      ctx.font="700 12.5px 'Microsoft YaHei',sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      var mx2=(a[0]+b[0])/2,my2=(a[1]+b[1])/2+(dy||0),tw=ctx.measureText(text).width+16;
+      ctx.fillStyle="rgba(10,24,40,.92)";
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(mx2-tw/2,my2-11,tw,22,6);else ctx.rect(mx2-tw/2,my2-11,tw,22);
+      ctx.fill();ctx.strokeStyle="rgba(125,190,255,.5)";ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle="#cfe7ff";ctx.fillText(text,mx2,my2+0.5);
+    }
+    function ext(p1,p2){var a=P(p1[0],p1[1],p1[2]),b=P(p2[0],p2[1],p2[2]);
+      ctx.strokeStyle="rgba(0,84,143,.4)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);}
+    ext([mn[0],0,mn[2]],[mn[0],0,mn[2]-dimOff-40]);
+    ext([mx[0],0,mn[2]],[mx[0],0,mn[2]-dimOff-40]);
+    dim([mn[0],0,mn[2]-dimOff],[mx[0],0,mn[2]-dimOff],
+      "总长 "+Math.round(mx[0]-mn[0])+" mm",-15);
+    ext([mx[0],0,mn[2]],[mx[0]+dimOff+40,0,mn[2]]);
+    ext([mx[0],0,mx[2]],[mx[0]+dimOff+40,0,mx[2]]);
+    dim([mx[0]+dimOff,0,mn[2]],[mx[0]+dimOff,0,mx[2]],
+      "总深 "+Math.round(mx[2]-mn[2])+" mm",14);
+    ext([mn[0],0,mn[2]],[mn[0]-dimOff-40,0,mn[2]]);
+    ext([mn[0],mx[1],mn[2]],[mn[0]-dimOff-40,mx[1],mn[2]]);
+    dim([mn[0]-dimOff,0,mn[2]],[mn[0]-dimOff,mx[1],mn[2]],
+      "总高 "+Math.round(mx[1])+" mm",0);
+    ctx.font="600 11.5px 'Microsoft YaHei',sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+    var gtxt="地面网格 1 格 = "+step+" mm · 模型按 mm 建模";
+    var gtw=ctx.measureText(gtxt).width+18;
+    ctx.fillStyle="rgba(10,24,40,.78)";
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(w-gtw-10,h-34,gtw,24,7);else ctx.rect(w-gtw-10,h-34,gtw,24);
+    ctx.fill();ctx.fillStyle="#cfe7ff";ctx.fillText(gtxt,w-gtw-1,h-21.5);
+  }
   if(labels&&labelHost){
     var sig=labels.map(function(lb){return lb[3]}).join("|");
     if(labelHost.dataset.sig!==sig){
@@ -12723,11 +13288,12 @@ overlay.innerHTML=
  '<div id="m3dLabels"></div>'+
  '<div class="m3d-views"><button type="button" data-m3dview="iso" class="on">等轴测</button>'+
  '<button type="button" data-m3dview="front">正面</button><button type="button" data-m3dview="side">侧面</button>'+
- '<button type="button" data-m3dview="top">顶面</button><button type="button" id="m3dSpin">旋转演示</button></div>'+
+ '<button type="button" data-m3dview="top">顶面</button><button type="button" id="m3dSpin">旋转演示</button>'+
+ '<button type="button" id="m3dDims" class="on">尺寸标注 mm</button></div>'+
  '<div class="m3d-hint">拖动旋转 · 滚轮/双指缩放 · Shift拖动平移 · 双击复位</div></div>'+
  '<div class="m3d-side" id="m3dSide"></div></div></div>';
 document.body.appendChild(overlay);
-var cam={yaw:-0.52,pitch:0.40,zoom:1,panX:0,panY:0,pad:30};
+var cam={yaw:-0.52,pitch:0.40,zoom:1,panX:0,panY:0,pad:30,dims:true};
 var cur=null,spinOn=false,spinRaf=0;
 var canvas=q("#m3dCanvas",overlay),stage=q("#m3dStage",overlay),labelHost=q("#m3dLabels",overlay);
 function redraw(){if(cur)drawScene(canvas,cur.boxes,cam,cur.labels,labelHost)}
@@ -12743,6 +13309,8 @@ qa("[data-m3dview]",overlay).forEach(function(b){
   b.addEventListener("click",function(){setView(b.getAttribute("data-m3dview"))})});
 function stopSpin(){spinOn=false;cancelAnimationFrame(spinRaf);
   var b=q("#m3dSpin",overlay);if(b){b.textContent="旋转演示";b.classList.remove("on")}}
+q("#m3dDims",overlay).addEventListener("click",function(){
+  cam.dims=!cam.dims;this.classList.toggle("on",cam.dims);redraw();});
 q("#m3dSpin",overlay).addEventListener("click",function(){
   if(spinOn){stopSpin();return}
   spinOn=true;this.textContent="停止旋转";this.classList.add("on");
@@ -12818,7 +13386,7 @@ function openDIY(prod,focusDims){
     '<h4>BOM 清单与参考价</h4><div id="m3dBom"></div>'+
     '<div class="m3d-acts"><button type="button" class="btn btn-orange" id="m3dInq">带此尺寸询价</button>'+
     '<button type="button" class="btn btn-primary" id="m3dEdit">进三维拼装编辑</button></div>'+
-    '<p class="m3d-note">点「进三维拼装编辑」载入同款结构零件，可逐根改规格/长度/位置、加配件，自动出下料清单。正式下单前按现场尺寸复核承重与门型。</p>';
+    '<p class="m3d-note">模型按毫米尺寸建模：型材截面 T 槽槽宽/槽深/内腔/中心孔随规格，层板厚度、挂杆、门扇合页拉手、脚轮调节脚都按实物尺寸；滚轮放大可看槽口细节。浏览器实时渲染，放大到极致时曲面与螺纹等微细纹理是视觉上限，正式下单以确认图纸与下料清单为准。点「进三维拼装编辑」可逐根改规格/长度/位置、加配件。</p>';
   ["W","D","H"].forEach(function(k){
     q("#m3d"+k,overlay).addEventListener("input",function(){
       var v=Math.round(+this.value);
@@ -12882,7 +13450,7 @@ function openLine(idx,variant){
       return '<button type="button" data-m3dvariant="'+v[0]+'"'+(v[0]===variant?' class="on"':"")+">"+esc3(v[1])+"</button>"}).join("")+"</div>":"")+
     '<h4>工位流程（图中编号对应）</h4><ul class="m3d-stations">'+
     line.stations.map(function(s,i){return "<li><b>"+(i+1)+"</b><span>"+esc3(s)+"</span></li>"}).join("")+"</ul>"+
-    '<p class="m3d-note">模型为整线布局示意：型材框架+输送线+设备+防护罩组合，工位顺序与占地按此沟通；正式方案按你的产品、节拍与场地重新三维定版，FAT预验收后发货。</p>'+
+    '<p class="m3d-note">整线按毫米尺寸建模：型材真截面槽口、滚筒间距、机器人关节连杆夹爪、压装/锁付/视觉机头、电控柜、角码螺栓脚轮都按实物比例，图中标注总长/总深/总高（mm），滚轮放大看工位细节。浏览器实时渲染的微细纹理有视觉上限；正式方案按你的产品、节拍与场地重新三维定版，FAT预验收后发货。</p>'+
     '<div class="m3d-acts"><button type="button" class="btn btn-orange" id="m3dLineInq">带此整线询价</button>'+
     '<button type="button" class="btn btn-ghost" id="m3dLineDetail">看方案详情</button></div>';
   qa("[data-m3dvariant]",overlay).forEach(function(b){
@@ -12895,7 +13463,7 @@ function openLine(idx,variant){
   });
   (function(){var ph=q("#m3dPhoto",overlay);if(ph)ph.remove();var tg=q("#m3dPhotoTog",overlay);if(tg)tg.remove()})();
   openModal(vName+" · 整线三维模型","可旋转缩放的完整产线模型：输送、工位设备、机器人/龙门、视觉检测、防护与电控柜组合，编号为工位流程。");
-  cam.zoom=1.12;rebuild();
+  cam.zoom=1;rebuild();
 }
 window.__openDIY3D=function(id){var p=DIY_PRODUCTS.filter(function(x){return x.id===id})[0];if(p)openDIY(p)};
 window.__openLine3D=openLine;
