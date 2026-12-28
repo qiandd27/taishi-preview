@@ -3475,6 +3475,11 @@ footer{background:#fff;border-top:1px solid var(--line)}
       </div>
     </div>
   </div>
+  <div class="panel ref-panel" id="detailSpecPanel" style="margin-top:18px">
+    <h3 id="detailSpecTitle">方案参数与配置口径</h3>
+    <p class="sub">点开先看清结构、工位与报价口径，再决定要不要带参数询价——三维只是其中一块。</p>
+    <table class="ref-table" id="detailSpecs"></table>
+  </div>
   <div class="detail-grid">
     <div class="panel ref-panel" style="margin-top:0">
       <h3>询价前备齐这几项，报价最快</h3>
@@ -3942,12 +3947,12 @@ function renderProducts(){
     return;
   }
   $("#productGrid").innerHTML=list.map(function(p){
-    return '<article class="pcard"><div class="art">'+profileArt(p,photoScale(p))+'</div>'+
+    return '<article class="pcard" data-profile-card="'+p.id+'"><div class="art">'+profileArt(p,photoScale(p))+'</div>'+
       '<h3>'+p.std+' '+p.sec+' 铝型材</h3>'+
       '<div class="tags"><span>'+p.series+' 系列</span><span>槽宽 '+p.slot+' mm</span><span>'+p.wall+'</span></div>'+
       '<div class="meta"><span>截面 '+p.w+'×'+p.h+' mm · 壁厚约 '+p.wallMm+' mm · 米重约 '+p.kg+' kg/m</span><span>6063-T5 / 6061-T6 · 银白氧化等 '+p.surfs.length+' 种表面</span><span>'+esc(p.use)+'</span></div>'+
       '<div class="price"><b>'+money(p.price)+'</b> <small>/ 米起 · 参考价</small></div>'+
-      '<div class="acts"><button class="btn btn-ghost" type="button" data-cfg="'+p.id+'">配置算价</button>'+
+      '<div class="acts"><button class="btn btn-ghost btn-detail" type="button" data-profile-open="'+p.id+'">查看详情：参数 · 截面 · 用途</button><button class="btn btn-ghost" type="button" data-cfg="'+p.id+'">配置算价</button>'+
       '<button class="btn btn-orange" type="button" data-add="'+p.id+'">加入询价</button></div></article>';
   }).join("");
   $$("#productGrid [data-cfg]").forEach(function(b){b.addEventListener("click",function(){selectProfile(b.getAttribute("data-cfg"));gotoSel("#configurator")})});
@@ -4220,9 +4225,9 @@ var ACCESSORIES=[
   {name:"密封嵌条",img:"data:image/jpeg;base64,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",desc:"槽口密封防尘 · 面板嵌装缓冲"}
 ];
 $("#accGrid").innerHTML=ACCESSORIES.map(function(a,i){
-  return '<div class="acard"><div class="art">'+(a.img?'<img src="'+a.img+'" alt="'+esc(a.name)+'实拍图" loading="lazy">':'<svg viewBox="0 0 96 84" role="img" aria-label="'+esc(a.name)+'示意图">'+a.svg+'</svg>')+'</div>'+
+  return '<div class="acard" data-acc-card="'+i+'"><div class="art">'+(a.img?'<img src="'+a.img+'" alt="'+esc(a.name)+'实拍图" loading="lazy">':'<svg viewBox="0 0 96 84" role="img" aria-label="'+esc(a.name)+'示意图">'+a.svg+'</svg>')+'</div>'+
     '<h3>'+esc(a.name)+'</h3><p>'+esc(a.desc)+'</p>'+
-    '<button class="btn btn-ghost" type="button" data-acc="'+i+'">加入询价</button></div>';
+    '<button class="btn btn-ghost" type="button" data-acc-open="'+i+'">查看详情</button> <button class="btn btn-ghost" type="button" data-acc="'+i+'">加入询价</button></div>';
 }).join("");
 $$("#accGrid [data-acc]").forEach(function(b){b.addEventListener("click",function(){
   var a=ACCESSORIES[+b.getAttribute("data-acc")];
@@ -4709,7 +4714,7 @@ function renderParts(){
   var tot=$("#partsTotal");if(tot)tot.textContent="七大类共 "+PART_FLAT.length+" 类零件 · "+
     PART_FLAT.reduce(function(a,p){return a+p.specs.length},0)+" 个可选规格";
   $("#partsGrid").innerHTML=show.length?show.map(function(p){
-    return '<article class="pcard part-card"><div class="art">'+partArt(p.icon,p.name)+'</div>'+
+    return '<article class="pcard part-card" data-part-card="'+p.id+'"><div class="art">'+partArt(p.icon,p.name)+'</div>'+
       '<h3>'+esc(p.name)+'</h3><div class="tags"><span>'+p.cat+'</span><span>'+esc(p.sub)+'</span></div>'+
       '<div class="meta"><span>'+esc(p.desc)+'</span><span>应用：'+esc(p.app)+'</span></div>'+
       '<label class="part-spec"><span>选规格（'+p.specs.length+' 种）</span><select data-part-spec="'+p.id+'" aria-label="'+esc(p.name)+'规格">'+
@@ -4725,7 +4730,7 @@ function renderParts(){
       '<tr><th>询价确认</th><td>'+esc(PART_CONFIRM[p.cat]||"具体型号与数量")+'；有铭牌型号或图纸可直接上传核对</td></tr>'+
       '</table></div>'+
       '<div class="price"><b style="font-size:16px">按规格询价</b> <small>选好规格数量整单核价</small></div>'+
-      '<div class="acts"><button class="btn btn-ghost" type="button" data-part-inq="'+p.id+'">咨询选型</button>'+
+      '<div class="acts"><button class="btn btn-ghost btn-detail" type="button" data-part-open="'+p.id+'">查看详情：规格 · 应用 · 选型要点</button><button class="btn btn-ghost" type="button" data-part-inq="'+p.id+'">咨询选型</button>'+
       '<button class="btn btn-orange" type="button" data-part-add="'+p.id+'">加入询价</button></div></article>';
   }).join(""):'<div class="parts-empty"><b>没找到匹配的零件</b><span>换个关键词试试，如「导轨」「UCP205」「缸径63」，或清除筛选看全部 '+PART_FLAT.length+' 类。</span>'+
     '<button class="btn btn-primary" type="button" id="partsReset">清除筛选 · 看全部零件</button></div>';
@@ -4833,18 +4838,18 @@ $$("[data-spec-slot]").forEach(function(b){b.addEventListener("click",function()
 })});
 
 function featProfileCard(p){
-  return '<article class="feat-card"><div class="art">'+profileArt(p)+'</div>'+
+  return '<article class="feat-card" data-profile-card="'+p.id+'"><div class="art">'+profileArt(p)+'</div>'+
    '<h3>'+p.std+' '+p.sec+' 铝型材</h3>'+
    '<div class="meta">截面 '+p.w+'×'+p.h+' mm · 槽宽 '+p.slot+' mm · 壁厚约 '+p.wallMm+' mm<br>米重约 '+p.kg+' kg/m · Ix≈'+p.ix+'cm⁴ · 6063-T5</div>'+
    '<div class="price"><b>'+money(p.price)+'</b> <small>/ 米起 · 参考价</small></div>'+
-   '<div class="acts"><button class="btn btn-ghost" type="button" data-feat-cfg="'+p.id+'">配置算价</button>'+
+   '<div class="acts"><button class="btn btn-ghost" type="button" data-profile-open="'+p.id+'">查看详情</button><button class="btn btn-ghost" type="button" data-feat-cfg="'+p.id+'">配置算价</button>'+
    '<button class="btn btn-orange" type="button" data-feat-add="'+p.id+'">加入询价</button></div></article>';
 }
 function featPartCard(cat,it){
-  return '<article class="feat-card"><div class="art">'+partArt(it[1])+'</div>'+
+  return '<article class="feat-card" data-feat-part-card="'+cat+'|'+it[0]+'"><div class="art">'+partArt(it[1])+'</div>'+
    '<h3>'+it[0]+'</h3><div class="meta">'+cat+' · '+it[2]+' · '+it[3].slice(0,3).join(" / ")+' 等'+it[3].length+'种规格<br>'+it[5]+'</div>'+
    '<div class="price"><b style="font-size:15px">按规格询价</b></div>'+
-   '<div class="acts"><button class="btn btn-ghost" type="button" data-feat-parts="'+cat+'">看同类</button>'+
+   '<div class="acts"><button class="btn btn-ghost" type="button" data-feat-part-open="'+cat+'|'+it[0]+'">查看详情</button>'+
    '<button class="btn btn-orange" type="button" data-feat-partadd="'+cat+'|'+it[0]+'">加入询价</button></div></article>';
 }
 var FEAT_TABS=[
@@ -4852,10 +4857,10 @@ var FEAT_TABS=[
  {name:"重型规格",html:function(){return ["eu4040h","eu4545","eu5050","eu80160"].map(function(id){return featProfileCard(profileById(id))}).join("")}},
  {name:"直线运动",html:function(){var g=PARTS[0];return g.items.slice(0,4).map(function(it){return featPartCard(g.cat,it)}).join("")}},
  {name:"配件精选",html:function(){return ACCESSORIES.slice(0,4).map(function(a,i){
-   return '<article class="feat-card"><div class="art"><img src="'+a.img+'" alt="'+esc(a.name)+'实拍图" loading="lazy"></div>'+
+   return '<article class="feat-card" data-acc-card="'+i+'"><div class="art"><img src="'+a.img+'" alt="'+esc(a.name)+'实拍图" loading="lazy"></div>'+
    '<h3>'+esc(a.name)+'</h3><div class="meta">'+esc(a.desc)+'</div>'+
    '<div class="price"><b style="font-size:15px">同单询价</b> <small>按系列匹配</small></div>'+
-   '<div class="acts"><button class="btn btn-ghost" type="button" data-navto="accessories">全部配件</button>'+
+   '<div class="acts"><button class="btn btn-ghost" type="button" data-acc-open="'+i+'">查看详情</button>'+
    '<button class="btn btn-orange" type="button" data-feat-acc="'+i+'">加入询价</button></div></article>'}).join("")}}
 ];
 var featIdx=0;
@@ -5013,16 +5018,28 @@ var SOL_IDS=["assembly","loading","vision","conveyor","warehouse","frame","packi
 var curDetail={kind:"sol",idx:2,parent:"solutions",title:""};
 function detailData(kind,idx){
   if(kind==="sol"){var s=SOLUTIONS[idx];if(!s)return null;
+    var lm=(window.LINE_MODELS||[])[idx];
+    var stations=lm&&lm.stations?lm.stations:[];
     return {tag:"非标自动化产线 · 方案详情",title:s.name,img:s.img,desc:s.desc,points:s.points,
-      metrics:s.points.slice(0,2).map(function(pt,i){return [i===0?"核心能力":"交付要点",pt]}),
+      metrics:[[(stations.length||5)+" 个工位","工位流程"],["FAT + SAT","预验收 / 终验收"]],
+      specTitle:"方案参数与配置口径",
+      specs:[["方案类型",s.name],["核心能力",s.points[0]],["交付要点",s.points[1]],["扩展配置",s.points[2]],
+        ["工位流程",stations.length?stations.join(" → "):"按产品与节拍规划工位"],
+        ["三维模型","点下方「三维看完整模型」旋转查看整线布局与工位编号"],
+        ["报价口径","按产品尺寸重量、目标节拍、场地与工艺清单整线核价；产能与交期以确认工况写入报价单"]],
       prep:SOL_PREP[idx]||SOL_PREP[0],parent:"solutions",parentName:"自动化产线方案",
       note:"想咨询【"+s.name+"】：产品尺寸__，目标节拍__件/小时，场地长×宽__，现有设备__。",
       delivery:"整线按方案表逐项确认交付范围：发货前 FAT 整机联调预验收（节拍、精度、检测判定、安全回路实测），现场 SAT 按同一口径终验收；产能承诺以确认的工况条件为准，交期写入报价单。"};
   }
   if(kind==="case"){var c=CASES[idx];if(!c)return null;
     return {tag:"案例中心 · "+c.ind,title:c.name,img:c.img,desc:c.desc,
-      points:["同类结构可复用，按你的产品与节拍重新核算","工位、治具与防护成套规划，不只卖单机","过程数据追溯与 NG 剔除按需求配置"],
-      metrics:c.m,prep:["你的产品尺寸重量与型号谱系","目标节拍与班次","场地尺寸与上下游衔接","质量判定与追溯要求","期望交付时间"],
+      points:[c.desc,"关键口径："+c.m[0][0]+"（"+c.m[0][1]+"）· "+c.m[1][0]+"（"+c.m[1][1]+"）","同类结构可复用，按你的产品与节拍重新核算；工位、治具与防护成套规划"],
+      metrics:c.m,
+      specTitle:"案例参数与复用口径",
+      specs:[["案例类型",c.ind+" · "+c.name],["结构与工艺",c.desc],[c.m[0][1],c.m[0][0]],[c.m[1][1],c.m[1][0]],
+        ["三维模型","点下方「三维看完整模型」看同类整线布局，可再复刻框架到三维拼装改尺寸"],
+        ["复用方式","结构与口径可复用，具体工位、治具与防护按你的产品、节拍与场地重新设计评审"],
+        ["报价口径","带产品、节拍与场地参数询价，方案表逐项确认交付范围与验收口径"]],prep:["你的产品尺寸重量与型号谱系","目标节拍与班次","场地尺寸与上下游衔接","质量判定与追溯要求","期望交付时间"],
       parent:"cases",parentName:"案例中心",
       note:"想咨询同类案例【"+c.name+"】：产品__，目标节拍__件/小时，场地__。",
       delivery:"案例结构与口径可复用，具体方案按你的工况重新设计评审：三维布局与节拍表先行确认，FAT 预验收后发货，现场 SAT 终验收，验收口径写入报价单。"};
@@ -5031,6 +5048,12 @@ function detailData(kind,idx){
     return {tag:"铝型材 DIY 定制",title:d[0]+"定制",img:d[1],desc:d[3],
       points:[d[2],"按空间尺寸出图，型材清单逐项列明再报价","角码连接可拆可改，搬家改布局保留清单即可增补","承重跨距先校核挠度再定规格"],
       metrics:[["定制方式","按图出清单"],["连接","可拆可扩展"]],
+      specTitle:"定制参数与确认口径",
+      specs:[["品类范围",d[2]],["定制方式","量尺后出三维方案图，型材与连接件清单逐项列明再报价"],
+        ["结构校核","承重跨距先校核挠度再定型材规格，层板与挂杆载荷单独确认"],
+        ["面板与颜色","面板材质、门型与型材表面颜色同批确认，嵌槽规格匹配"],
+        ["成品参考","到 DIY 产品库点开同类成品：实拍、改尺寸、BOM 参考价与装配说明齐全"],
+        ["报价口径","按最终尺寸、规格、面板与配件清单正式报价，清单与实物一一对应"]],
       prep:["空间/墙面长宽高尺寸","承重需求（放什么、多重）","面板、门型与颜色偏好","脚轮/调节脚/上墙方式","期望完成时间"],
       parent:"diy",parentName:"DIY 定制",
       note:"想定制【DIY·"+d[0]+"】：空间尺寸__，承重__，面板/颜色__，功能需求__。",
@@ -5041,6 +5064,12 @@ function detailData(kind,idx){
       desc:"50×50 欧标型材三跨跨架，角件 + T 型螺丝防松螺母 + M12 端头螺丝双重固定，25×50×3 角铝上墙，POM 塑钢承重板配双挂衣杆——工业型材的强度与精度，做进家里。",
       points:["主体框架：50×50 欧标 · 3 跨跨架 · 跨间 925 mm 连接","双重固定：角件 + 防松螺母 + M12 端头螺丝","上墙：25×50×3 角铝 · 20 个拧紧点分散载荷","POM 承重侧板 4 + 承载板 2 · 双挂衣杆 · 可调脚杯"],
       metrics:[["宽2000×深500×高1800","外形 mm"],["50×50 欧标","主体型材"]],
+      specTitle:"衣柜结构参数",
+      specs:[["外形尺寸","宽 2000 × 深 500 × 高 1800 mm（可按墙面改尺寸）"],["主体型材","50×50 欧标 · 三列立柱跨架 · 跨间 925 mm"],
+        ["固定方式","角件 + T 型螺丝防松螺母 + M12 端头螺丝双重固定"],["上墙","25×50×3 角铝 · 20 个拧紧点分散载荷"],
+        ["承重与收纳","POM 承重侧板 4 + 承载板 2 · 双挂衣杆 · 可调脚杯"],
+        ["三维与清单","点下方三维按钮改宽深高，BOM 与参考价同步重算"],
+        ["报价口径","按墙面尺寸、门型、面板与颜色出清单正式报价"]],
       prep:["墙面宽×高与进深","门型（折叠/平开/开放）","面板与颜色","承重与挂衣/叠放比例","是否上墙固定"],
       parent:"cases",parentName:"案例中心",
       note:"想定制【两米衣柜同类】：墙面宽×高__，进深__，门型（折叠/平开/开放）__，面板与颜色__，承重需求__。",
@@ -5061,6 +5090,10 @@ function openDetail(kind,idx){
   $("#detailMetrics").innerHTML=d.metrics.map(function(m){return "<div><b>"+esc(m[0])+"</b><span>"+esc(m[1])+"</span></div>"}).join("");
   $("#detailPrep").innerHTML=d.prep.map(function(pt,i){return "<li><b>"+(i+1)+"</b><span>"+esc(pt)+"</span></li>"}).join("");
   $("#detailDelivery").textContent=d.delivery;
+  window.__curDetail={kind:kind,idx:idx,title:d.title};
+  var sp=$("#detailSpecs");
+  if(sp){$("#detailSpecTitle").textContent=d.specTitle||"参数与配置口径";
+    sp.innerHTML=(d.specs||[]).map(function(r){return "<tr><th style=\"width:150px\">"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>"}).join("");}
   var rel=SOLUTIONS.map(function(s,i){return i}).filter(function(i){return !(kind==="sol"&&i===idx)}).slice(0,6);
   $("#detailRelated").innerHTML=rel.map(function(i){var s=SOLUTIONS[i];
     return '<button class="sol-tile" type="button" data-detail="sol:'+i+'"><img src="'+s.img+'" alt="'+esc(s.name)+'" loading="lazy"><b>'+esc(s.name)+'</b><span>'+esc(s.points[0])+'</span></button>'}).join("");
@@ -13633,6 +13666,8 @@ function openDIY(prod,focusDims){
     '<label>高 H (mm)<input id="m3dH" type="number" min="300" max="3200" step="10" value="'+st.H+'"></label></div>'+
     (prod.id==="wardrobe"?'<div class="m3d-variants"><button type="button" id="m3dDoors" class="on">门扇：显示（半透明）</button></div>':"")+
     '<p class="m3d-note" id="m3dDimText" style="margin:0 0 8px;font-weight:800;color:var(--ink)"></p>'+
+    '<h4>定制确认清单</h4><ul class="m3d-stations">'+
+    ["承重：放什么、多重，层板/挂杆载荷单独确认","面板与颜色：材质、门型与型材表面同批确认","落位方式：脚轮移动 / 调节脚调平 / 上墙固定","量尺：空间长宽高量上中下三处取最小值，预留调节量"].map(function(t,i){return "<li><b>"+(i+1)+"</b><span>"+t+"</span></li>"}).join("")+"</ul>"+
     '<h4>材料清单 BOM 与参考价</h4><div id="m3dBom"></div>'+
     '<h4>配件清单（已含在 BOM 计价内）</h4><div id="m3dAcc"></div>'+
     '<h4>装配说明</h4><ol class="m3d-stations">'+asmSteps.map(function(t,i){return "<li><b>"+(i+1)+"</b><span>"+esc3(t)+"</span></li>"}).join("")+"</ol>"+
@@ -13708,11 +13743,18 @@ function openLine(idx,variant){
     redraw();
   }
   var vName=line.variants?(line.variants.filter(function(v){return v[0]===variant})[0]||[])[1]:line.name;
+  var sol=(window.SOLUTIONS||[])[idx];
   q("#m3dSide",overlay).innerHTML=
+    (sol?'<h4>方案实拍与要点</h4><img src="'+sol.img+'" alt="'+esc3(sol.name)+'场景实拍" style="width:100%;border-radius:10px;display:block;margin-bottom:6px">'+
+      '<p class="m3d-note" style="margin:0 0 8px">'+esc3(sol.desc)+'</p><ul class="m3d-stations">'+
+      sol.points.map(function(pt){return "<li><b>✓</b><span>"+esc3(pt)+"</span></li>"}).join("")+"</ul>":"")+
     (line.variants?'<h4>选择整线类型</h4><div class="m3d-variants">'+line.variants.map(function(v){
       return '<button type="button" data-m3dvariant="'+v[0]+'"'+(v[0]===variant?' class="on"':"")+">"+esc3(v[1])+"</button>"}).join("")+"</div>":"")+
     '<h4>工位流程（图中编号对应）</h4><ul class="m3d-stations">'+
     line.stations.map(function(s,i){return "<li><b>"+(i+1)+"</b><span>"+esc3(s)+"</span></li>"}).join("")+"</ul>"+
+    '<h4>询价前备齐</h4><ul class="m3d-stations">'+
+    ["产品型号谱系与单件尺寸重量","目标节拍（件/小时）与班次","场地长宽高与上下游衔接","工艺与质量判定、追溯要求","期望交付时间"].map(function(t,i){return "<li><b>"+(i+1)+"</b><span>"+t+"</span></li>"}).join("")+"</ul>"+
+    '<h4>交付与验收口径</h4><p class="m3d-note">整线按方案表逐项确认交付范围：发货前 FAT 整机联调预验收（节拍、精度、检测判定、安全回路实测），现场 SAT 按同一口径终验收；产能承诺以确认的工况条件为准，交期写入报价单。价格按产品、节拍与场地整线核价，不报脱离工况的假价。</p>'+
     '<p class="m3d-note">整线按毫米尺寸建模：型材真截面槽口、滚筒间距、机器人关节连杆夹爪、压装/锁付/视觉机头、电控柜、角码螺栓脚轮都按实物比例，图中标注总长/总深/总高（mm），滚轮放大看工位细节。浏览器实时渲染的微细纹理有视觉上限；正式方案按你的产品、节拍与场地重新三维定版，FAT预验收后发货。</p>'+
     '<div class="m3d-acts"><button type="button" class="btn btn-orange" id="m3dLineInq">带此整线询价</button>'+
     '<button type="button" class="btn btn-ghost" id="m3dLineDetail">看方案详情</button></div>';
@@ -13843,6 +13885,10 @@ if(detailInq&&!q("#detail3d")){
   dBtn.textContent="⬢ 三维看完整模型";
   detailInq.parentNode.insertBefore(dBtn,detailInq.nextSibling);
   dBtn.addEventListener("click",function(){
+    var cd=window.__curDetail;
+    if(cd&&cd.kind==="sol"){openLine(cd.idx);return}
+    if(cd&&cd.kind==="case"){openLine([0,0,1,2,4,5][cd.idx]||0);return}
+    if(cd&&cd.kind==="wardrobe"){window.__openDIY3D("wardrobe");return}
     var title=(q("#detailTitle")||{}).textContent||"";
     if(/衣柜/.test(title)){window.__openDIY3D("wardrobe");return}
     var idx=-1;
@@ -18224,6 +18270,166 @@ new MutationObserver(function(){
   }
 }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 window.__TAISHI_V36={parseStep2:parseStep2,ap242Text:ap242Text,parsePly:parsePly,parseSplat:parseSplat,JOINTS:JOINTS};
+})();
+</script>
+<style id="v37-detail">
+#productGrid .pcard .acts .btn-detail,#partsGrid .pcard .acts .btn-detail{grid-column:1/-1}
+#productGrid .pcard,#partsGrid .pcard,#accGrid .acard,#featGrid .feat-card{cursor:pointer}
+.pd-overlay{position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:180;display:none;align-items:center;justify-content:center;padding:16px}
+.pd-overlay.open{display:flex}
+.pd-card{background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.3);position:relative}
+.pd-head{display:flex;justify-content:space-between;gap:12px;padding:18px 20px 0}
+.pd-head .cat{color:#c65300;font-weight:800;font-size:13px}
+.pd-head h3{margin:4px 0 0;font-size:22px;color:var(--ink)}
+.pd-x{border:1px solid var(--line);background:#fff;border-radius:50%;width:38px;height:38px;font-size:16px;cursor:pointer;flex:none}
+.pd-main{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;padding:16px 20px 20px}
+.pd-art{background:#eef3f8;border-radius:12px;overflow:hidden;align-self:start}
+.pd-art img{width:100%;height:100%;min-height:240px;object-fit:cover;display:block}
+.pd-art .art-render{display:block;padding:10px}
+.pd-desc{color:var(--ink2);line-height:1.65;margin:0 0 12px}
+.pd-table{width:100%;border-collapse:collapse;font-size:14px}
+.pd-table th,.pd-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.pd-table th{width:118px;background:#f4f8fc;color:var(--ink)}
+.pd-price{font-size:20px;font-weight:900;color:#c65300;margin:14px 0 4px}
+.pd-price small{font-size:13px;color:var(--ink2);font-weight:600}
+.pd-ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.pd-ctrl label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:5px;font-weight:700}
+.pd-ctrl select,.pd-ctrl input{border:1px solid var(--line);border-radius:8px;padding:9px;min-height:42px;font-size:14px;background:#fff}
+.pd-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pd-note{font-size:13px;color:var(--ink2);line-height:1.6;margin-top:10px}
+@media(max-width:680px){#m3dPhotoTog{top:10px!important;left:10px!important}.m3d-stage>.m3d-views:not(#m3dPhotoTog){top:56px;left:10px;right:10px;justify-content:flex-start}.m3d-views button{padding:6px 10px;font-size:13px}.pd-main{grid-template-columns:1fr}.pd-art img{min-height:190px}.pd-overlay{padding:8px;align-items:flex-end}.pd-card{max-height:94vh;border-radius:16px 16px 0 0}}
+</style>
+<script>
+"use strict";
+/* v37 全站详情补全：型材/零件/配件/精选点开都有完整详情，不再只有三维或一句话 */
+(function(){
+var ov=document.createElement("div");ov.className="pd-overlay";ov.id="pdOverlay";
+ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+ov.innerHTML='<div class="pd-card"><div class="pd-head"><div><div class="cat" id="pdCat"></div><h3 id="pdTitle"></h3></div>'+
+ '<button type="button" class="pd-x" id="pdClose" aria-label="关闭详情">✕</button></div><div class="pd-main" id="pdMain"></div></div>';
+document.body.appendChild(ov);
+function q(s){return ov.querySelector(s)}
+function close(){ov.classList.remove("open");document.body.style.overflow=""}
+q("#pdClose").addEventListener("click",close);
+ov.addEventListener("click",function(e){if(e.target===ov)close()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("open"))close()});
+function open(cat,title,html){
+  q("#pdCat").textContent=cat;q("#pdTitle").textContent=title;q("#pdMain").innerHTML=html;
+  ov.classList.add("open");document.body.style.overflow="hidden";
+  ov.querySelector(".pd-card").scrollTop=0;q("#pdClose").focus();
+}
+function table(rows){return '<table class="pd-table">'+rows.map(function(r){
+  return "<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>"}).join("")+"</table>"}
+function noteInquiry(text,msg){close();var n=document.querySelector("#inqNote");
+  if(n)n.value=(n.value?n.value+"\n":"")+text;showView("inquiry");toast(msg)}
+
+function openProfile(id){
+  var p=profileById(id);if(!p)return;
+  var area=Math.round(p.kg/2.70*1000),wx=(p.ix/(p.h/20)).toFixed(2);
+  open("工业铝型材 · "+p.std+" "+p.series+" 系列",p.std+" "+p.sec+" 铝型材",
+   '<div class="pd-art">'+profileArt(p)+'</div><div>'+
+   '<p class="pd-desc">'+esc(p.use)+'。截面、槽宽与配件按 '+p.std+' 标准匹配，欧标/国标配件不混用；定尺切割、攻牙、打孔、切角在配置器里选好即时算价。</p>'+
+   table([["型号","TS-"+(p.std==="欧标"?"EU":"GB")+p.sec.replace(/\s/g,"")],["标准 / 系列",p.std+" · "+p.series+" 系列（"+p.wall+"）"],
+    ["截面尺寸",p.w+"×"+p.h+" mm · 壁厚约 "+p.wallMm+" mm"],["槽宽",p.slot+" mm（配槽宽 "+p.slot+" 的螺母/螺栓）"],
+    ["米重 / 截面积","约 "+p.kg+" kg/m · 约 "+area+" mm²"],["惯性矩 Ix / Wx","Ix≈"+p.ix+" cm⁴ · Wx≈"+wx+" cm³"],
+    ["材质","6063-T5（常用）/ 6061-T6（强度更高）"],["表面处理",p.surfs.join("、")],
+    ["典型应用",p.use],["加工","精密切割、端面攻牙、打孔、45°切角可选"]])+
+   '<div class="pd-price">'+money(p.price)+' <small>/ 米起 · 参考价（6063-T5 银白氧化，正式价按长度数量与加工询价确认）</small></div>'+
+   '<div class="pd-acts"><button type="button" class="btn btn-primary" id="pdCfg">去配置算价（长度/加工）</button>'+
+   '<button type="button" class="btn btn-orange" id="pdAdd">加入询价（1000mm × 1支）</button></div>'+
+   '<p class="pd-note">参数为行业通用规格参考值，实物与正式规格书为准；承重跨距可用「计算选型」先校挠度再定规格。</p></div>');
+  q("#pdCfg").addEventListener("click",function(){close();selectProfile(p.id);gotoSel("#configurator")});
+  q("#pdAdd").addEventListener("click",function(){
+    basket.push({title:p.std+" "+p.sec+" 铝型材 × 1 支",
+      detail:"长度 1000 mm · 6063-T5 · 阳极氧化·银白 · 总重约 "+p.kg.toFixed(1)+" kg · 单支参考 "+money(p.price),
+      qty:1,total:p.price});
+    renderBasket();toast("已加入询价篮："+p.std+" "+p.sec+" × 1 支");close();});
+}
+
+function partByName(cat,name){
+  return (window.PART_FLAT||[]).filter(function(x){return x.cat===cat&&x.name===name})[0];
+}
+function openPart(idOrCat,name){
+  var p=name?partByName(idOrCat,name):(window.PART_FLAT||[]).filter(function(x){return x.id===idOrCat})[0];
+  if(!p)return;
+  open("自动化零件 · "+p.cat+" · "+p.sub,p.name,
+   '<div class="pd-art">'+partArt(p.icon,p.name)+'</div><div>'+
+   '<p class="pd-desc">'+esc(p.desc)+'。</p>'+
+   table([["品类",p.cat+" · "+p.sub],["可选规格（"+p.specs.length+" 种）",p.specs.join("、")],
+    ["选型要点",p.desc],["典型应用",p.app],
+    ["询价确认",(window.PART_CONFIRM||{})[p.cat]||"具体型号与数量"],
+    ["配齐方式","可与型材、配件同单询价，整单核价；有铭牌型号或图纸可直接上传核对"]])+
+   '<div class="pd-ctrl"><label>选规格<select id="pdSpec" aria-label="规格">'+
+     p.specs.map(function(sp){return '<option value="'+esc(sp)+'">'+esc(sp)+"</option>"}).join("")+'</select></label>'+
+   '<label>数量<input id="pdQty" type="number" min="1" max="9999" value="1" aria-label="数量"></label></div>'+
+   '<div class="pd-price" style="font-size:17px">按规格询价 <small>选好规格数量整单核价，不报脱离工况的假价</small></div>'+
+   '<div class="pd-acts"><button type="button" class="btn btn-orange" id="pdAdd">加入询价</button>'+
+   '<button type="button" class="btn btn-ghost" id="pdInq">咨询选型</button></div></div>');
+  function chosen(){return {spec:q("#pdSpec").value,
+    qty:Math.max(1,Math.min(9999,parseInt(q("#pdQty").value,10)||1))}}
+  q("#pdAdd").addEventListener("click",function(){var ch=chosen();
+    var title=p.name+"（"+ch.spec+"）";
+    var ex=basket.filter(function(x){return x.title===title})[0];
+    if(ex){ex.qty+=ch.qty;ex.detail=p.cat+" · "+p.sub+" · 规格 "+ch.spec+" · 数量 "+ex.qty+"（具体型号询价确认）"}
+    else basket.push({title:title,detail:p.cat+" · "+p.sub+" · 规格 "+ch.spec+" · 数量 "+ch.qty+"（具体型号询价确认）",qty:ch.qty,total:null});
+    renderBasket();toast("已加入询价篮："+title+" × "+ch.qty);close();});
+  q("#pdInq").addEventListener("click",function(){var ch=chosen();
+    noteInquiry("咨询选型【"+p.name+"】规格 "+ch.spec+" × "+ch.qty+"："+
+      ((window.PART_CONFIRM||{})[p.cat]||"具体型号")+"，请帮我核对选型。","已把"+p.name+"（"+ch.spec+"）带进询价单");});
+}
+
+function openAcc(idx){
+  var a=(window.ACCESSORIES||[])[idx];if(!a)return;
+  var PRICES={"角码连接件":[2.5,"套","20/30/40/45系"],"T 型螺母 / 滑块螺母":[0.6,"个","槽宽6/8/10"],
+   "端盖":[0.8,"个","按截面配"],"合页铰链":[6,"只","柜门/防护门"],"脚轮 / 调节脚杯":[18,"个","移动与调平"],
+   "把手 / 拉手":[5,"个","防护门/抽屉"],"内置连接件":[4.5,"套","隐藏连接"],"法兰螺母":[0.9,"个","防松配套"],
+   "槽盖条 / 保护帽":[1.2,"米","封槽防尘"],"磁力扣":[4,"套","门吸附定位"],"调节脚杯":[8,"个","调平防震"],
+   "防护围栏组件":[120,"米","立柱+网格/透明板"],"螺栓螺母套装":[1.5,"套","按槽宽配"],"连接板":[7,"块","L/T/十字"],
+   "T 型螺栓":[1.1,"个","免拆装定位"],"面板固定夹":[2.2,"个","围板压紧"],"柜门锁":[14,"把","平面锁/把手锁"],
+   "密封嵌条":[1,"米","密封防尘"]};
+  var pr=((window.ACC_PRICE||PRICES))[a.name]||PRICES[a.name];
+  var art=a.img?'<img src="'+a.img+'" alt="'+esc(a.name)+'实拍图">':
+    '<svg viewBox="0 0 96 84" role="img" aria-label="'+esc(a.name)+'示意图" style="width:100%;min-height:240px">'+a.svg+"</svg>";
+  open("型材配件 · 按系列与槽宽匹配",a.name,
+   '<div class="pd-art">'+art+'</div><div>'+
+   '<p class="pd-desc">'+esc(a.desc)+'。配件必须与型材标准、系列和槽宽对上：欧标/国标不混用，槽宽 6/8/10 分别对应不同螺母螺栓规格。</p>'+
+   table([["规格口径",a.desc],["匹配方式",pr?pr[2]:"按型材系列与槽宽确认"],
+    ["起价口径",pr?"最小规格参考起价，大规格见配置器配套价":"同单询价确认"],
+    ["配齐方式","与型材同单询价，连接件按框架节点数配齐，清单逐项列明"]])+
+   (pr?'<div class="pd-price">'+money(pr[0])+' <small>/ '+pr[1]+' 起 · 参考价</small></div>':
+        '<div class="pd-price" style="font-size:17px">同单询价 <small>按系列匹配确认</small></div>')+
+   '<div class="pd-ctrl"><label>数量<input id="pdQty" type="number" min="1" max="9999" value="1" aria-label="数量"></label></div>'+
+   '<div class="pd-acts"><button type="button" class="btn btn-orange" id="pdAdd">加入询价</button>'+
+   '<button type="button" class="btn btn-ghost" id="pdInq">咨询匹配规格</button></div></div>');
+  q("#pdAdd").addEventListener("click",function(){
+    var qty=Math.max(1,Math.min(9999,parseInt(q("#pdQty").value,10)||1));
+    var ex=basket.filter(function(x){return x.title===a.name})[0];
+    if(ex){ex.qty+=qty;ex.detail="配件 · "+a.desc+" · 数量 "+ex.qty+"（规格数量询价时确认）"}
+    else basket.push({title:a.name,detail:"配件 · "+a.desc+" · 数量 "+qty+"（规格数量询价时确认）",qty:qty,total:null});
+    renderBasket();toast("已加入询价篮："+a.name+" × "+qty);close();});
+  q("#pdInq").addEventListener("click",function(){
+    noteInquiry("咨询配件匹配【"+a.name+"】：我的型材标准/系列/槽宽__，数量__，请确认规格。","已把"+a.name+"匹配咨询带进询价单");});
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t.closest)return;
+  var b;
+  if(b=t.closest("[data-profile-open]")){e.preventDefault();e.stopPropagation();openProfile(b.getAttribute("data-profile-open"));return}
+  if(b=t.closest("[data-part-open]")){e.preventDefault();e.stopPropagation();openPart(b.getAttribute("data-part-open"));return}
+  if(b=t.closest("[data-feat-part-open]")){e.preventDefault();e.stopPropagation();
+    var pp=b.getAttribute("data-feat-part-open").split("|");openPart(pp[0],pp[1]);return}
+  if(b=t.closest("[data-acc-open]")){e.preventDefault();e.stopPropagation();openAcc(+b.getAttribute("data-acc-open"));return}
+  if(t.closest("button,a,input,select,textarea,label,.part-detail"))return;
+  var card;
+  if(card=t.closest("[data-profile-card]")){e.stopPropagation();openProfile(card.getAttribute("data-profile-card"));return}
+  if(card=t.closest("[data-part-card]")){e.stopPropagation();openPart(card.getAttribute("data-part-card"));return}
+  if(card=t.closest("[data-feat-part-card]")){e.stopPropagation();
+    var fp=card.getAttribute("data-feat-part-card").split("|");openPart(fp[0],fp[1]);return}
+  if(card=t.closest("[data-acc-card]")){e.stopPropagation();openAcc(+card.getAttribute("data-acc-card"));return}
+},true);
+window.__openProfileDetail=openProfile;
+window.__openPartDetail=openPart;
+window.__openAccDetail=openAcc;
 })();
 </script>
 </body>
