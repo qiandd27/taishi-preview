@@ -1722,7 +1722,7 @@ html[lang="en"] .head{display:grid;grid-template-columns:auto auto minmax(300px,
 html[lang="en"] .searchbox{min-width:0}
 html[lang="en"] .hotwords{gap:10px;font-size:12px}
 html[lang="en"] nav.main .wrap{display:grid;grid-template-columns:repeat(13,1fr);gap:0}
-html[lang="en"] nav.main a{justify-content:center;text-align:center;font-size:12.5px;padding:10px 4px;line-height:1.3}
+html[lang="en"] nav.main a{justify-content:center;text-align:center;font-size:11.5px;padding:9px 3px;line-height:1.25;min-height:48px}
 }
 @media(min-width:901px){html[lang="en"] .head{grid-template-columns:auto auto minmax(380px,1fr) auto}html[lang="en"] .hotwords{font-size:11px;gap:4px 8px}html[lang="en"] .head-tag{font-size:12px}}
 </style>
@@ -3532,7 +3532,7 @@ footer{background:#fff;border-top:1px solid var(--line)}
   </div>
   <div class="drawer-body" id="basketBody"></div>
   <div class="drawer-foot">
-    <div class="total"><span>参考总价合计</span><b id="basketTotal">¥0</b></div>
+    <div class="total"><span>参考总价合计（含税）</span><b id="basketTotal">¥0</b></div>
     <p class="note" style="margin:0">不含运费，正式报价以询价确认为准。</p>
     <div class="acts">
       <button class="btn btn-outline" type="button" id="basketExport">下载询价清单</button>
@@ -4321,7 +4321,7 @@ function calcDefl(){
     '<span class="warn">应力超限，必须加大截面或改结构</span>';
   $("#calcDeflOut").innerHTML=(cant?"端部":"中点")+"挠度约 <b>"+d.toFixed(2)+" mm</b>（约跨距 1/"+Math.round(ratio)+"）<br>"+verdict+
     "<br>最大弯曲应力约 <b>"+sigma.toFixed(1)+" MPa</b>（M="+Math.round(M/1000)+" N·m，Wx≈"+(W/1000).toFixed(1)+" cm³）<br>"+sigNote+
-    "<br>动载按静载 1.5–2 倍估算，偏载集中跨中变形近翻倍。";
+    "<br>动载按静载 1.5–2 倍估算，偏载集中跨中变形近翻倍。"+(p.w!==p.h?"<br>矩形截面按长边竖放（强轴 Ix）估算；平放刚度大幅下降，须换轴复核。":"");
 }
 function calcSpeed(){
   var uph=Math.max(1,+$("#calcUph").value||1),pitch=Math.max(10,+$("#calcPitch").value||300),roller=Math.max(10,+$("#calcRoller").value||60);
@@ -4330,7 +4330,7 @@ function calcSpeed(){
   $("#calcSpeedOut").innerHTML="所需线速约 <b>"+v.toFixed(2)+" m/min</b><br>驱动辊筒转速约 "+rpm.toFixed(1)+" rpm<br>选电机时再叠加减速比与负载扭矩复核。";
 }
 function calcCyl(){
-  var bore=+$("#calcBore").value,P=Math.max(0.1,+$("#calcPress").value||0.5),rod=Math.max(4,+$("#calcRod").value||12);
+  var bore=+$("#calcBore").value,P=Math.min(1.6,Math.max(0.1,+$("#calcPress").value||0.5)),rod=Math.min(bore-2,Math.max(4,+$("#calcRod").value||12));
   var A=Math.PI*bore*bore/4,Ar=Math.PI*(bore*bore-rod*rod)/4;
   var push=P*A,pull=P*Ar; /* N (MPa=N/mm2) */
   $("#calcCylOut").innerHTML="理论推力约 <b>"+Math.round(push)+" N</b>（≈"+(push/9.8).toFixed(1)+" kgf）<br>理论拉力约 "+Math.round(pull)+" N<br>实际负载建议不超过理论值的 50–70%。";
@@ -4382,7 +4382,7 @@ function inquiryText(withContact){
       lines.push("   "+it.detail);
       lines.push("   参考价："+(it.total!=null?money(it.total):"询价确认"));
     });
-    lines.push("参考总价合计："+money(basketTotal())+"（不含运费，正式报价以确认规格后为准）");
+    lines.push("参考总价合计（含税）："+money(basketTotal())+"（不含运费，正式报价以确认规格后为准）");
     lines.push("");
   }
   if(inqFiles.length){
@@ -7142,7 +7142,7 @@ function setupConfigurator(){
     '<button type="button" id="taxExcl">未税价</button></span></div>'+
     '<div style="overflow-x:auto"><table><thead><tr><th>数量档</th><th>单支价</th><th>优惠</th><th>该档总价</th></tr></thead>'+
     '<tbody id="tierBody"></tbody></table></div>'+
-    '<p class="note">含税为 13% 增值税口径，未税 = 含税 ÷ 1.13；阶梯优惠作用于材料+加工单支价，正式报价以询价确认为准。</p>';
+    '<p class="note">含税为 13% 增值税口径，未税 = 含税 ÷ 1.13；阶梯优惠作用于材料+加工单支价；询价篮一律按含税价汇总，正式报价以询价确认为准。</p>';
   var result=q(".cfg-result");
   result.parentNode.insertBefore(model,result);
   result.parentNode.insertBefore(tier,result);
@@ -7404,7 +7404,7 @@ function setupProfiles(){
   var bar=document.createElement("div");
   bar.className="anchor-bar";
   bar.innerHTML="<b>系列起价锚点</b>"+seriesAnchors().map(function(p){
-    return '<button type="button" data-anchor="'+p.series+'">'+p.series+'系 <em>'+money(p.price)+'/米起</em></button>';
+    return '<button type="button" data-anchor="'+p.series+'">'+p.series+'系 '+p.std+p.sec+' <em>'+money(p.price)+'/米起</em></button>';
   }).join("")+'<button type="button" data-anchor="all">全部系列</button>';
   filters.parentNode.insertBefore(bar,filters);
   bar.addEventListener("click",function(e){
@@ -7812,7 +7812,7 @@ function setupHomeDensity(){
     '<p class="sub">系列起价、热门型号、案例场景、手册目录——不用翻页找，点哪项直达哪项。</p>'+
     '<div class="dens-grid">'+
     '<div class="dens-col"><b>系列起价锚点</b>'+anchors.map(function(p){
-      return '<button type="button" data-dens-series="'+p.series+'"><span>'+p.series+' 系列</span><em>'+money(p.price)+'/米起</em></button>';
+      return '<button type="button" data-dens-series="'+p.series+'"><span>'+p.series+' 系列 · '+p.std+p.sec+'</span><em>'+money(p.price)+'/米起</em></button>';
     }).join("")+"</div>"+
     '<div class="dens-col"><b>热门型号 · 一键配置</b>'+hot.map(function(p){
       return '<button type="button" data-dens-cfg="'+p.id+'"><span>'+p.std+" "+p.sec+'</span><em>'+money(p.price)+'/米</em></button>';
@@ -7954,18 +7954,18 @@ var TYPE_NAME={bar:"杆件",brace:"斜撑",board:"层板/围板",door:"门扇",c
 /* 配件库：参考价（正式报价以询价确认） */
 var ACC_DEF={
   cornerhd:{name:"强力角码（带加强筋）",spec:"重载节点加强 · 含螺栓螺母",price:15,unit:"套",priceUnit:"/套",kg:0.18},
-  inner:{name:"内置连接件",spec:"隐藏式连接 · 外观整洁",price:6,unit:"套",priceUnit:"/套",kg:0.05},
+  inner:{name:"内置连接件",spec:"隐藏式连接 · 外观整洁",price:4.5,unit:"套",priceUnit:"/套",kg:0.05},
   joint:{name:"可调角度连接件",spec:"任意角度连接 · 斜撑/斜面常用",price:22,unit:"套",priceUnit:"/套",kg:0.22},
-  hinge:{name:"合页铰链",spec:"柜门/防护门 · 含螺丝",price:12,unit:"个",priceUnit:"/个",kg:0.12},
-  handle:{name:"拉手",spec:"防护门/抽屉常用 · 孔距 128 mm",price:15,unit:"个",priceUnit:"/个",kg:0.1},
-  lock:{name:"柜门锁",spec:"平面锁 · 防护门/电箱门",price:25,unit:"把",priceUnit:"/把",kg:0.15},
-  magnet:{name:"磁力扣",spec:"防护门吸附定位",price:8,unit:"套",priceUnit:"/套",kg:0.04},
+  hinge:{name:"合页铰链",spec:"柜门/防护门 · 含螺丝",price:6,unit:"个",priceUnit:"/个",kg:0.12},
+  handle:{name:"拉手",spec:"防护门/抽屉常用 · 孔距 128 mm",price:5,unit:"个",priceUnit:"/个",kg:0.1},
+  lock:{name:"柜门锁",spec:"平面锁 · 防护门/电箱门",price:14,unit:"把",priceUnit:"/把",kg:0.15},
+  magnet:{name:"磁力扣",spec:"防护门吸附定位",price:4,unit:"套",priceUnit:"/套",kg:0.04},
   slide:{name:"抽屉滑轨",spec:"三节滚珠滑轨 · 单支",price:18,unit:"支",priceUnit:"/支",kg:0.45},
-  plate:{name:"连接板",spec:"L/T/十字节点加强板",price:18,unit:"块",priceUnit:"/块",kg:0.3},
-  clip:{name:"面板固定夹",spec:"板材压紧固定",price:3,unit:"个",priceUnit:"/个",kg:0.03},
-  nut:{name:"T 型螺母",spec:"滑块螺母 · 按槽宽配",price:1.5,unit:"个",priceUnit:"/个",kg:0.02},
-  bolt:{name:"螺栓螺母套装",spec:"内六角螺栓+T 型螺母",price:2.5,unit:"套",priceUnit:"/套",kg:0.04},
-  seal:{name:"密封嵌条/槽封条",spec:"封槽防尘 · 面板嵌装缓冲",price:6,unit:"米",priceUnit:"/米",kg:0.08,perMeter:true}
+  plate:{name:"连接板",spec:"L/T/十字节点加强板",price:7,unit:"块",priceUnit:"/块",kg:0.3},
+  clip:{name:"面板固定夹",spec:"板材压紧固定",price:2.2,unit:"个",priceUnit:"/个",kg:0.03},
+  nut:{name:"T 型螺母",spec:"滑块螺母 · 按槽宽配",price:0.9,unit:"个",priceUnit:"/个",kg:0.02},
+  bolt:{name:"螺栓螺母套装",spec:"内六角螺栓+T 型螺母",price:1.5,unit:"套",priceUnit:"/套",kg:0.04},
+  seal:{name:"密封嵌条/槽封条",spec:"封槽防尘 · 面板嵌装缓冲",price:1,unit:"米",priceUnit:"/米",kg:0.08,perMeter:true}
 };
 /* 设备模型库：占位尺寸校核空间与干涉，参考重量计入承重提示；不计入型材参考价，正式设备按型号询价 */
 var EQUIP_DEF={
@@ -13850,6 +13850,8 @@ Object.assign(DICT,{"可旋转": "rotatable", "三跨跨架": "three-span frame"
 Object.assign(DICT,{"理论": "theoretical", "下单前先估一估：型材挠度与立柱承载、输送线速与电机功率、气缸推力与丝杠扭矩、配件配齐——七个工程计算器，结果为估算，正式选型请复核": "Estimate before ordering: profile deflection and column load, conveyor line speed and motor power, cylinder thrust and lead-screw torque — six engineering calculators. Results are estimates; re-check for formal selection.", "输送线速度估算": "Conveyor line-speed estimate", "按目标产能与产品间距反推线速，判断电机与变频范围。": "Work back from target capacity and product pitch to line speed, and check the motor/inverter range.", "产品间距": "product pitch", "间距": "pitch", "反推": "work back", "判断": "check", "所需": "required", "驱动辊筒直径（mm）": "Drive roller diameter (mm)", "活塞杆径（mm，拉力计算用）": "Piston rod diameter (mm, for pull-force calculation)", "理论推力": "theoretical thrust", "实际选型建议留": "for actual selection, leave a", "倍余量": "× margin", "挠度与弯曲应力双校核：简支": "Deflection and bending-stress check: simply supported", "悬臂": "cantilever", "支撑形式": "Support type"});
 Object.assign(DICT,{"设计手册": "Design handbook", "手册": "handbook", "入门": "getting started", "选型入门": "selection basics", "查阅全文": "Read full article", "查阅": "Read", "全文": "full article", "目录": "contents", "编排": "organised", "章节": "chapter", "按章节": "by chapter", "搜索全文": "search full text", "表面": "surface", "加工表面": "machining & finish", "材质与表面": "material & finish", "规格与承重": "sizes & load", "连接与追加工": "connections & machining", "挠度与计算": "deflection & calculation", "产线与节拍": "lines & cycle time", "视觉与仓储": "vision & warehousing", "询价与定制": "RFQ & custom builds", "零件传动": "parts & transmission", "产线仓储": "lines & warehousing", "全部手册": "All guides", "全部": "All", "欧标和国标铝型材，到底差在哪？": "EU vs CN standard aluminium profiles: what is the real difference?", "4040 还是 4080？框架型材规格怎么定": "4040 or 4080? How to size frame profiles", "端面攻牙、打孔、切角：追加工怎么下单": "End tapping, drilling and mitre cuts: how to order secondary machining", "怎么下单": "how to order", "到底差在哪": "what is the real difference", "还是": "or"});
 Object.assign(DICT,{"规格 / 长度 / 参数化追加工 / 数量选好，型号自动生成，阶梯含税/未税价实时计算，可下载截面图、CAD、3D 模型与规格书 PDF · ": "Select size, length, parametric machining and quantity; the model code is generated automatically, tiered tax-included/excluded prices are calculated live, and section drawings, CAD, 3D models and specification PDFs can be downloaded. ", "参数化追加工": "parametric machining", "阶梯含税/未税价": "tiered tax-included/excluded prices", "按规格、长度、追加工与阶梯数量实时算，不含运费；正式价以询价确认的报价单为准。": "Calculated live by size, length, machining and tiered quantity, excluding freight; the formal price follows the confirmed quotation.", "数量越多单价越低，配置器里改数量即时看变化，不用等回复。": "Larger quantities mean lower unit prices; change the quantity in the configurator to see the change instantly.", "不预先承诺天数：按确认规格与数量排产，交期写入报价单，询价时一并确认。": "No lead-time days promised in advance: production is scheduled by confirmed size and quantity, and lead time is written into the quotation and confirmed with the enquiry.", "截面 SVG/DXF、STL 直接下载；三维拼装清单逐根带物料编码，询价不用逐根报。": "Section SVG/DXF and STL download directly; the 3D builder list carries an item code per member, so enquiries need no member-by-member listing.", "逐根": "per member", "逐根报": "listing member by member", "越多": "the more", "越低": "the lower", "交期与库存": "Lead time & stock", "型号与编码": "Model & code", "参考价口径": "Reference price basis"});
+Object.assign(DICT,{"参考价口径":"Reference pricing","按规格、长度、追加工与阶梯数量实时算，不含运费；正式价以询价确认的报价单为准。":"Calculated live from size, length, machining and quantity tier, excluding freight; the confirmed quotation governs.","阶梯价":"Tiered pricing","数量越多单价越低，配置器里改数量即时看到变化，不用等回复。":"Higher quantities get lower unit prices; change the quantity to see it update instantly.","交期与库存":"Lead time & stock","不预先承诺天数：按确认规格与数量排产，交期写进报价单，询价时一并确认。":"No lead time is promised in advance: production is scheduled from the confirmed size and quantity, and the lead time is written into the quotation.","模型与编码":"Models & codes","截面 SVG/DXF、STL 直接下载；三维拼装清单每行带物料编码，询价对单不串行。":"Download section SVG/DXF and STL directly; every 3D builder list row carries an item code so RFQ lines never get mixed up."});
+Object.assign(DICT,{"最近搜":"Recent searches","系列起价锚点":"Series starting prices","全部系列":"All series","系列化分组":"Group by series","共找到":"Found","款型材":"profiles","关键词":"keyword","参考价为每米价格":"reference prices per metre","/米起":"/m from","米起":"/m from","截面":"Section","系":" series","清除筛选":"Clear filters","排序":"Sort","按系列":"By series"});
 var ALIASES={"cylinder": "气缸", "ball screw": "滚珠丝杠", "linear guide": "直线导轨", "linear rail": "直线导轨", "solenoid valve": "电磁阀", "bearing": "轴承", "caster": "脚轮", "corner bracket": "角码", "t-nut": "T 型螺母", "profile": "型材", "aluminium profile": "铝型材", "aluminum profile": "铝型材", "workbench": "工作台", "wardrobe": "衣柜", "gantry": "龙门架", "conveyor": "输送", "vision": "视觉检测", "reducer": "减速机", "servo motor": "伺服电机", "coupling": "联轴器", "timing belt": "同步带", "chain": "链条", "gear": "齿轮", "end cap": "端盖", "hinge": "合页", "handle": "把手", "levelling foot": "调节脚", "leveling foot": "调节脚", "guard": "防护罩", "fence": "防护围栏", "rack": "货架", "deflection": "挠度", "tapping": "攻牙", "eu standard": "欧标", "cn standard": "国标", "diy": "DIY 定制", "automation line": "自动化产线", "parts": "自动化零件", "accessories": "型材配件", "slot": "槽宽", "anodised": "阳极氧化", "anodized": "阳极氧化"};
 var MAXLEN=0;for(var k in DICT){if(k.length>MAXLEN)MAXLEN=k.length}
 var lang="zh";
@@ -14488,7 +14490,7 @@ body.v25-scrolled .head{padding:6px 0 2px}
 body.v25-scrolled .logo-mark{width:34px;height:34px}
 body.v25-scrolled .logo-name{font-size:20px}
 #v25Progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--orange);z-index:200;pointer-events:none}
-#v25Top{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;font-size:19px;box-shadow:0 10px 26px -10px rgba(11,39,66,.55);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s;z-index:90}
+#v25Top{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;font-size:19px;box-shadow:0 10px 26px -10px rgba(11,39,66,.55);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s;z-index:60}
 #v25Top.show{opacity:1;pointer-events:auto;transform:none}
 #v25Top:hover{background:#123a5f}
 
@@ -14970,14 +14972,14 @@ document.addEventListener("DOMContentLoaded",buildBar);
 </script>
 
 <style id="v27-pages">
-#v27CfgBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:900;display:none;align-items:center;gap:16px;background:rgba(11,39,66,.96);color:#eaf3fb;border-radius:16px;padding:10px 12px 10px 20px;box-shadow:0 18px 44px rgba(6,24,40,.4);max-width:min(94vw,720px)}
+#v27CfgBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;display:none;align-items:center;gap:16px;background:rgba(11,39,66,.96);color:#eaf3fb;border-radius:16px;padding:10px 12px 10px 20px;box-shadow:0 18px 44px rgba(6,24,40,.4);max-width:min(94vw,720px)}
 #v27CfgBar.show{display:flex}
 #v27CfgBar .t{font-size:13px;color:#a9c4da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
 #v27CfgBar .p{font-size:24px;font-weight:800;color:#ffb37a;font-variant-numeric:tabular-nums;white-space:nowrap}
 #v27CfgBar small{display:block;font-size:11px;color:#8fb0c9}
 #v27CfgBar button{border:none;background:#e85d04;color:#fff;font-weight:700;border-radius:11px;padding:12px 18px;font-size:14.5px;cursor:pointer;white-space:nowrap}
 .calc-result,.calc-out,[class*="calc"] .result{font-variant-numeric:tabular-nums}
-@media(max-width:640px){#v27CfgBar .t{display:none}#v27CfgBar{padding:8px 8px 8px 16px;gap:10px}#v27CfgBar .p{font-size:20px}}
+@media(max-width:640px){#v27CfgBar .t,#v27CfgBar small{display:none}#v27CfgBar{left:12px;right:12px;transform:none;max-width:none;justify-content:space-between;padding:8px 8px 8px 16px;gap:10px;bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#v27CfgBar .p{font-size:20px}#v27CfgBar button{padding:11px 14px}}
 </style>
 <script id="v27-pages-js">
 (function(){
@@ -15261,11 +15263,11 @@ var iv=setInterval(function(){
       var joint=q("#kitJoint").value, foot=q("#kitFoot").value;
       var joints=4*levels, beams=4*levels, rows=[];
       if(joint==="corner")rows.push(["角码连接件（含螺栓螺母）",series+"系 · 槽宽"+slot+" mm",joints*2,"套",slot<=6?2.5:(slot<=8?5:8)]);
-      else rows.push(["内置连接件",series+"系 · 槽宽"+slot+" mm · 需打孔",joints*2,"套",4.5]);
-      rows.push(["T 型螺母 / 滑块螺母","槽宽"+slot+" mm · 面板与附件预留",joints*2,"个",0.6]);
-      rows.push(["端盖","立柱顶端 · 按截面配",4,"个",0.8]);
-      if(foot==="leveling")rows.push(["调节脚杯","调平防震",4,"个",8]);
-      if(foot==="caster")rows.push(["脚轮","移动框架",4,"个",18]);
+      else rows.push(["内置连接件",series+"系 · 槽宽"+slot+" mm · 需打孔",joints*2,"套",slot<=6?3:(slot<=8?4.5:6.5)]);
+      rows.push(["T 型螺母 / 滑块螺母","槽宽"+slot+" mm · 面板与附件预留",joints*2,"个",slot<=6?0.6:(slot<=8?0.9:1.4)]);
+      rows.push(["端盖","立柱顶端 · 按截面配",4,"个",+series>=60?2.2:1.2]);
+      if(foot==="leveling")rows.push(["调节脚杯","调平防震",4,"个",+series>=50?16:12]);
+      if(foot==="caster")rows.push(["脚轮","移动框架",4,"个",+series>=40?28:18]);
       if(doors>0){rows.push(["合页铰链","每扇门 2 只",doors*2,"只",6]);rows.push(["把手 / 拉手","每扇门 1 个",doors,"个",5]);rows.push(["磁力扣","门吸附定位",doors,"套",4]);}
       var total=0;
       var html="<b>"+series+" 系列 · "+levels+" 层水平框架（"+joints+" 个角部节点、"+beams+" 根横梁接入）× "+sets+" 套</b>"+
@@ -15292,38 +15294,101 @@ var iv=setInterval(function(){
     });
   }
 
-  /* ----- STEP 本地解析（文本级原型，不上传） ----- */
+  /* ----- STEP 本地解析（文本级，不上传） -----
+     单位按 GLOBAL_UNIT_ASSIGNED_CONTEXT 引用的 LENGTH_UNIT 判定（英寸文件常同时
+     带 SI 毫米基单位，只看全文关键词会把英寸当毫米）；包围盒优先用 VERTEX_POINT
+     引用的坐标点（不含原点基准/曲面控制点），无顶点时退回全部坐标点。 */
+  function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function parseStep(text,name,size){
     var schema=(text.match(/FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'/)||[])[1]||"STEP";
-    var factor=1,unit="mm";
-    if(/\.CENTI\.\s*,\s*\.METRE\./.test(text)){factor=10}
-    else if(/SI_UNIT\s*\(\s*\$\s*,\s*\.METRE\./.test(text)){factor=1000}
-    else if(/'INCH'/.test(text)&&!/\.MILLI\./.test(text)){factor=25.4;unit="mm（源文件英寸已换算）"}
-    var pts=[],re=/CARTESIAN_POINT\s*\(\s*'[^']*'\s*,\s*\(\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)\s*\)\s*\)/g,m;
-    var mn=[1e18,1e18,1e18],mx=[-1e18,-1e18,-1e18],n=0;
-    while((m=re.exec(text))!==null){n++;
-      for(var i=0;i<3;i++){var v=parseFloat(m[i+1])*factor;if(v<mn[i])mn[i]=v;if(v>mx[i])mx[i]=v;}}
+    /* 实体表 #id -> 实体文本（STEP 实体以 ; 结尾，字符串内 '' 为转义引号） */
+    var ent={},em,reEnt=/#(\d+)\s*=\s*([^;]*);/g;
+    while((em=reEnt.exec(text))!==null)ent[em[1]]=em[2];
+    function unitFactor(body){
+      if(!body)return null;
+      var conv=body.match(/CONVERSION_BASED_UNIT\s*\(\s*'([^']+)'/);
+      if(conv){
+        var nm=conv[1].toUpperCase();
+        if(nm.indexOf("INCH")>=0)return 25.4;
+        if(nm.indexOf("FOOT")>=0||nm.indexOf("FEET")>=0)return 304.8;
+        if(nm.indexOf("YARD")>=0)return 914.4;
+        var lm=body.match(/LENGTH_MEASURE\s*\(\s*([-\d.eE+]+)/);
+        if(lm)return parseFloat(lm[1]); /* 换算值以毫米计（与 SI 基单位一致时） */
+        return null;
+      }
+      var si=body.match(/SI_UNIT\s*\(\s*(\$|\.[A-Z]+\.)\s*,\s*\.METRE\./);
+      if(si){
+        var pre=si[1];
+        if(pre==="$")return 1000;
+        if(pre===".MILLI.")return 1;
+        if(pre===".CENTI.")return 10;
+        if(pre===".DECI.")return 100;
+        if(pre===".KILO.")return 1000000;
+        if(pre===".MICRO.")return 0.001;
+      }
+      return null;
+    }
+    var factor=null,unit="mm";
+    var ctx=text.match(/GLOBAL_UNIT_ASSIGNED_CONTEXT\s*\(\s*\(([^)]*)\)/);
+    if(ctx){
+      var ids=ctx[1].match(/#(\d+)/g)||[];
+      for(var ci=0;ci<ids.length&&factor===null;ci++){
+        var body=ent[ids[ci].slice(1)]||"";
+        if(/LENGTH_UNIT/.test(body))factor=unitFactor(body);
+      }
+    }
+    if(factor===null){ /* 退路：找带 LENGTH_UNIT 的实体，优先 CONVERSION_BASED */
+      var bodies=Object.keys(ent).map(function(k){return ent[k]});
+      var convB=bodies.filter(function(b){return /LENGTH_UNIT/.test(b)&&/CONVERSION_BASED_UNIT/.test(b)})[0];
+      var siB=bodies.filter(function(b){return /LENGTH_UNIT/.test(b)&&/SI_UNIT/.test(b)})[0];
+      factor=unitFactor(convB||siB);
+    }
+    if(factor===null||!(factor>0)){factor=1;unit="mm（未能确认源文件单位，按毫米估算）";}
+    else if(factor!==1)unit="mm（源文件单位已换算）";
+    /* 坐标点表 */
+    var pts={},pm,pre2=/CARTESIAN_POINT\s*\(\s*'(?:[^']|'')*'\s*,\s*\(\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)(?:\s*,\s*([-\d.eE+]+))?\s*\)\s*\)/g;
+    var allPts=[];
+    Object.keys(ent).forEach(function(id){
+      var m=ent[id].match(/CARTESIAN_POINT\s*\(\s*'(?:[^']|'')*'\s*,\s*\(\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)(?:\s*,\s*([-\d.eE+]+))?\s*\)\s*\)/);
+      if(m){var v=[parseFloat(m[1])*factor,parseFloat(m[2])*factor,(m[3]===undefined?0:parseFloat(m[3]))*factor];pts[id]=v;allPts.push(v);}
+    });
+    /* 顶点引用的点优先 */
+    var vPts=[];
+    Object.keys(ent).forEach(function(id){
+      var m=ent[id].match(/VERTEX_POINT\s*\(\s*'(?:[^']|'')*'\s*,\s*#(\d+)\s*\)/);
+      if(m&&pts[m[1]])vPts.push(pts[m[1]]);
+    });
+    var usePts=vPts.length>=2?vPts:allPts;
+    var mn=[1e18,1e18,1e18],mx=[-1e18,-1e18,-1e18];
+    usePts.forEach(function(v){for(var i=0;i<3;i++){if(v[i]<mn[i])mn[i]=v[i];if(v[i]>mx[i])mx[i]=v[i];}});
     function count(kw){var c=text.split(kw).length-1;return c}
-    var radii={},rre=/CYLINDRICAL_SURFACE\s*\(\s*'[^']*'\s*,\s*#\d+\s*,\s*([-\d.eE+]+)\s*\)/g;
+    var radii={},rre=/CYLINDRICAL_SURFACE\s*\(\s*'(?:[^']|'')*'\s*,\s*#\d+\s*,\s*([-\d.eE+]+)\s*\)/g,m;
     while((m=rre.exec(text))!==null){var d=Math.round(parseFloat(m[1])*factor*2*10)/10;radii[d]=(radii[d]||0)+1}
-    var products=[],pre=/PRODUCT\s*\(\s*'([^']*)'/g;
-    while((m=pre.exec(text))!==null&&products.length<12){if(m[1]&&products.indexOf(m[1])<0)products.push(m[1])}
-    var dims=n?[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]]:null;
-    return {name:name,size:size,schema:schema,unit:unit,dims:dims,points:n,
+    var products=[],pre3=/(?:^|[^A-Z_])PRODUCT\s*\(\s*'((?:[^']|'')*)'/g;
+    while((m=pre3.exec(text))!==null&&products.length<12){
+      var nm2=m[1].replace(/''/g,"'");
+      if(nm2&&products.indexOf(nm2)<0)products.push(nm2);
+    }
+    var dims=usePts.length?[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]]:null;
+    return {name:name,size:size,schema:schema,unit:unit,dims:dims,points:usePts.length,
+      vertexBased:vPts.length>=2,
       solids:count("MANIFOLD_SOLID_BREP"),faces:count("ADVANCED_FACE"),
-      cyl:count("CYLINDRICAL_SURFACE"),planes:count("PLANE("),products:products,radii:radii};
+      cyl:count("CYLINDRICAL_SURFACE"),planes:count("PLANE(")+count("PLANE ("),products:products,radii:radii};
   }
   function showStep(r){
     var box=q("#stepOut");if(!box)return;
     var dimTxt=r.dims?r.dims.map(function(v){return Math.round(v*10)/10}).join(" × ")+" mm":"未能读出坐标点";
     var dia=Object.keys(r.radii).sort(function(a,b){return a-b}).map(function(d){return "Ø"+d+"×"+r.radii[d]}).join("、")||"无";
     box.style.display="block";
-    box.innerHTML="<b>STEP 本地解析结果（未上传）</b><br>文件："+r.name+"（"+(r.size/1024).toFixed(0)+" KB · "+r.schema+"）<br>"+
-      "包围盒约：<b>"+dimTxt+"</b>（由 "+r.points+" 个坐标点估算，含曲面控制点，可能偏大，正式尺寸以核图为准）<br>"+
+    box.innerHTML="<b>STEP 本地解析结果（未上传）</b><br>文件："+escHtml(r.name)+"（"+(r.size/1024).toFixed(0)+" KB · "+escHtml(r.schema)+"）<br>"+
+      "包围盒约：<b>"+dimTxt+"</b>（由 "+r.points+" 个"+(r.vertexBased?"顶点":"坐标")+"点估算，"+escHtml(r.unit)+"；曲面极值可能略有出入，正式尺寸以核图为准）<br>"+
       "实体 "+r.solids+" 个 · 面 "+r.faces+" 个 · 圆柱面 "+r.cyl+" 个（直径分布："+dia+"，含孔/轴/圆角）"+
-      (r.products.length?"<br>零件名："+r.products.join("、"):"")+
+      (r.products.length?"<br>零件名："+r.products.map(escHtml).join("、"):"")+
       '<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="stepAdd" style="background:var(--orange);color:#fff;min-height:40px;padding:8px 16px">把解析结果带入询价</button></div>';
+    var added=false;
     q("#stepAdd").addEventListener("click",function(){
+      if(added){if(typeof toast==="function")toast("这份解析结果已经带入询价了");return;}
+      added=true;
       var line="STEP图纸 "+r.name+"：包围盒约 "+dimTxt+"，实体"+r.solids+"个，圆柱面"+r.cyl+"个（"+dia+"），请按原图核价。";
       var note=q("#inqNote");
       if(note){note.value=(note.value?note.value+"\n":"")+line;note.focus();}
@@ -15406,6 +15471,7 @@ var iv=setInterval(function(){
     if(L<300||L>6000)reject="长 L="+L+" mm 超出场景工具范围（300–6000 mm）：太短请直接按型材配置器单支下单，太长请拆段拼接或走整线询价。";
     else if(W<200||W>3000)reject="宽 W="+W+" mm 超出范围（200–3000 mm），请核对尺寸单位是否为毫米。";
     else if(H<200||H>3500)reject="高 H="+H+" mm 超出范围（200–3500 mm），超高框架需做稳定性与锚固专项设计，请带图询价。";
+    else if(load<0)reject="承重不能为负数，请填实际载荷（kg）。";
     else if(load>1000)reject="承重 "+load+" kg 超过场景工具上限 1000 kg：这已是重载/整线级结构，杆件挠度公式不够，必须按载荷图做结构校核，请带用途与载荷分布询价，不硬凑清单。";
     if(reject){q("#scOut").innerHTML="<b style='color:#c0392b'>⛔ 规则拒绝：</b>"+reject;return {reject:reject};}
     /* 选规格：欧标候选按 Ix 升序，满足挠度且不低于场景最低规格 */
@@ -15430,21 +15496,26 @@ var iv=setInterval(function(){
     if(scene==="guard"&&doors===0)rules.push(["warn","防护罩/围栏未设门扇：检修口与急停可达性请先确认，门锁建议与设备联锁。"]);
     /* 切割清单（几何单源：同一组 L/W/H/截面推导） */
     var sec=chosen.w,footH=foot==="caster"?96:(foot==="leveling"?54:0);
+    /* 几何单源：立柱=4角柱+中间立柱(只计一次)；有中间立柱时长横梁分两段下料，
+       每段长=(L-2*截面-截面)/2；节点=每层(4角+中间立柱2侧)；脚/端盖按立柱总数配。
+       配件价与配置器 matchAccessories 同档（槽宽/系列分档），不再另设一套价。 */
+    var posts=4+midPosts;
     var members=[
-      ["立柱",H-footH,4+midPosts],
-      ["长横梁",Math.max(50,L-2*sec),levels*2],
+      ["立柱",H-footH,4],
+      ["长横梁",midPosts?Math.max(50,(L-3*sec)/2):Math.max(50,L-2*sec),levels*2*(midPosts?2:1)],
       ["短横梁",Math.max(50,W-2*sec),levels*2]
     ];
     if(midPosts)members.push(["中间立柱",H-footH,midPosts]);
     var totalLen=0;members.forEach(function(m){totalLen+=m[1]*m[2]});
-    var joints=4*levels+(midPosts?levels*2:0);
+    var joints=levels*(4+midPosts);
     var acc=[];
     if(joint==="corner")acc.push(["角码连接件（含螺栓螺母）",joints*2,"套",chosen.slot<=6?2.5:(chosen.slot<=8?5:8)]);
-    else acc.push(["内置连接件",joints*2,"套",4.5]);
-    acc.push(["T 型螺母 / 滑块螺母",joints*2,"个",0.6]);
-    acc.push(["端盖",4+midPosts,"个",0.8]);
-    if(foot==="leveling")acc.push(["调节脚杯",4,"个",8]);
-    if(foot==="caster")acc.push(["脚轮（建议2只带刹车）",4,"个",18]);
+    else acc.push(["内置连接件",joints*2,"套",chosen.slot<=6?3:(chosen.slot<=8?4.5:6.5)]);
+    acc.push(["T 型螺母 / 滑块螺母",joints*2,"个",chosen.slot<=6?0.6:(chosen.slot<=8?0.9:1.4)]);
+    acc.push(["端盖",posts,"个",chosen.series>=60?2.2:1.2]);
+    if(foot==="leveling")acc.push(["调节脚杯",posts,"个",chosen.series>=50?16:12]);
+    if(foot==="caster")acc.push(["脚轮（建议2只带刹车）",posts,"个",chosen.series>=40?28:18]);
+    if(doors>0)rules.push(["warn","门扇只计合页/把手/磁力扣五金，门框型材与面板未计入清单和参考价：门宽门高确认后在三维拼装里加门扇，或带尺寸询价一并核。"]);
     if(doors>0){acc.push(["合页铰链",doors*2,"只",6]);acc.push(["把手 / 拉手",doors,"个",5]);acc.push(["磁力扣",doors,"套",4]);}
     rules.push(["auto","自动补件：按 "+joints+" 个节点配齐"+(joint==="corner"?"角码":"内置连接件")+"、T型螺母、端盖"+(foot!=="none"?"与"+(foot==="caster"?"脚轮":"脚杯"):"")+(doors?"、门扇五金":"")+"，不用自己数。"]);
     var profileCost=totalLen/1000*chosen.price;
@@ -15510,8 +15581,11 @@ var iv=setInterval(function(){
   /* ----- 节拍计算 ----- */
   function calcTakt(){
     if(!q("#tkOut"))return null;
-    var annual=num("#tkAnnual",300000),days=num("#tkDays",250),shifts=num("#tkShifts",2),
-        hours=num("#tkHours",7.5),oee=num("#tkOee",85)/100,work=num("#tkWork",180),bottle=num("#tkBottle",45);
+    var annual=Math.max(1,num("#tkAnnual",300000)),days=Math.min(366,Math.max(1,num("#tkDays",250))),
+        shifts=Math.min(4,Math.max(1,num("#tkShifts",2))),
+        hours=Math.min(24,Math.max(0.5,num("#tkHours",7.5))),
+        oee=Math.min(100,Math.max(1,num("#tkOee",85)))/100,
+        work=Math.max(0,num("#tkWork",180)),bottle=Math.max(0,num("#tkBottle",45));
     var avail=days*shifts*hours*3600*oee;
     var takt=avail/Math.max(1,annual);
     var uph=3600/Math.max(0.1,takt);
@@ -15542,8 +15616,10 @@ var iv=setInterval(function(){
     var code=String(raw||"").trim().toUpperCase();
     var m=code.match(/^TS-(EU|GB)(\d{4,6}(?:重型)?)-(6063T5|6061T6)-([A-Z]{2})-L([\d.]+)(.*)$/);
     if(!m)return null;
+    if(!SURF_REV[m[4]])return {badSurf:m[4]};
     var std=m[1]==="EU"?"欧标":"国标",sec=m[2],mat=m[3].replace(/(\d{4})(T\d)/,"$1-$2"),
-        surf=SURF_REV[m[4]]||m[4],len=parseFloat(m[5]),rest=m[6]||"";
+        surf=SURF_REV[m[4]],len=parseFloat(m[5]),rest=m[6]||"";
+    if(!(len>=50&&len<=6000))return {badLen:len};
     var prof=null;PROFILES.forEach(function(p){if(p.std===std&&p.sec.replace(/\s/g,"")===sec)prof=p});
     var ops=[];
     rest.split("-").filter(Boolean).forEach(function(t){
@@ -15561,12 +15637,14 @@ var iv=setInterval(function(){
     if(!q("#revOut"))return;
     var raw=q("#revCode").value;
     if(!raw.trim()){q("#revOut").textContent="粘贴型号后自动解析。";lastRev=null;return;}
-    var r=parseCode(raw);lastRev=r;
+    var r=parseCode(raw);lastRev=(r&&r.prof)?r:null;
+    if(r&&r.badSurf){q("#revOut").innerHTML="<b style='color:#c0392b'>⛔ 解析拒绝：</b>表面处理代码 "+r.badSurf.replace(/[<>&]/g,"")+" 不认识（应为 SV/SB/BK/ED/FC），请核对型号。";return;}
+    if(r&&r.badLen!==undefined){q("#revOut").innerHTML="<b style='color:#c0392b'>⛔ 解析拒绝：</b>长度 "+r.badLen+" mm 超出定尺范围 50–6000 mm，请核对型号。";return;}
     if(!r){q("#revOut").innerHTML="<b style='color:#c0392b'>⛔ 解析拒绝：</b>格式不对。泰适型号形如 TS-EU4040-6063T5-SV-L1000-T8x2D25（TS-标准截面-材质-表面-L长度-追加工），请核对是否漏段或把竞品型号当泰适型号。";return;}
     if(!r.prof){q("#revOut").innerHTML="<b style='color:#c0392b'>⛔ 解析拒绝：</b>"+r.std+" "+r.sec+" 不在本站 29 款规格表内，可能是非标截面需开模评估，请带截面图询价。";return;}
     q("#revOut").innerHTML="<b>"+r.std+" "+r.sec+" 铝型材</b> · 截面 "+r.prof.w+"×"+r.prof.h+" mm · 槽宽 "+r.prof.slot+" mm · 米重约 "+r.prof.kg+" kg/m · Ix≈"+r.prof.ix+" cm⁴<br>"+
       "材质 "+r.mat+" · 表面 "+r.surf+" · 长度 "+r.len+" mm · 单支重约 "+(r.prof.kg*r.len/1000).toFixed(2)+" kg<br>"+
-      "追加工："+(r.ops.length?r.ops.join("、"):"无")+"<br>参考米价 ¥"+r.prof.price.toFixed(2)+"/米起，正式报价询价确认。";
+      "追加工："+(r.ops.length?r.ops.join("、").replace(/&/g,"&amp;").replace(/</g,"&lt;"):"无")+"<br>参考米价 ¥"+r.prof.price.toFixed(2)+"/米起，正式报价询价确认。";
   }
   if(q("#revCode")){
     q("#revCode").addEventListener("input",showRev);
